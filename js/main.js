@@ -21,6 +21,7 @@ import { launchConfetti } from "./confetti.js";
 import { playSound, setSoundEnabled } from "./sounds.js";
 import { fillTicker } from "./ticker.js";
 import { initTour } from "./tour.js";
+import { STRATEGIES, loadBaseRates, baseRate } from "./strategies.js";
 import {
   isOnlineConfigured, initOnline, currentPlayer, nicknameError, joinRanking,
   syncStats, fetchRanking, fetchMyPosition, RANKING_MIN_ROUNDS,
@@ -50,6 +51,14 @@ const MARKET_NAMES = {
   crypto: "Crypto",
   materias: "Materias primas",
 };
+// Para frases como «en las acciones de empresas, el precio subió…»
+const MARKET_IN_SENTENCE = {
+  indices: "los índices bursátiles",
+  acciones: "las acciones de empresas",
+  forex: "el FOREX",
+  crypto: "las crypto",
+  materias: "las materias primas",
+};
 // Antes, índices y acciones iban juntos en "bolsa". Las rondas jugadas
 // entonces siguen guardadas con esa clave y se muestran en su propia fila.
 const OLD_MARKET_NAMES = { bolsa: "Bolsa (rondas antiguas)" };
@@ -69,6 +78,7 @@ const resultPriceStart = document.getElementById("result-price-start");
 const resultPriceEnd = document.getElementById("result-price-end");
 const resultPriceEndLabel = document.getElementById("result-price-end-label");
 const resultBadges = document.getElementById("result-badges");
+const resultStrategies = document.getElementById("result-strategies");
 const nextButton = document.getElementById("next-round");
 
 // Elementos de los ajustes
@@ -111,6 +121,8 @@ const statPct = document.getElementById("stat-pct");
 const statStreak = document.getElementById("stat-streak");
 const statBest = document.getElementById("stat-best");
 const statChance = document.getElementById("stat-chance");
+const vsStrategiesBody = document.getElementById("vs-strategies");
+const vsStrategiesNote = document.getElementById("vs-strategies-note");
 const breakdownTabs = document.getElementById("breakdown-tabs");
 const breakdownColumn = document.getElementById("breakdown-column");
 const statBreakdown = document.getElementById("stat-breakdown");
@@ -243,10 +255,19 @@ async function answer(guess) {
   currentRound = null;
 
   const { outcome, changePct } = evaluateGuess(round, guess);
+  // Qué habría apostado cada estrategia simple en este mismo gráfico
+  const strategyResults = STRATEGIES.map((strategy) => {
+    const strategyGuess = strategy.guess(round);
+    return { ...strategy, strategyGuess, outcome: evaluateGuess(round, strategyGuess).outcome };
+  });
+  const strategiesCorrect = {};
+  for (const result of strategyResults) {
+    strategiesCorrect[result.key] = result.outcome === "correct";
+  }
   const previousBest = stats.bestStreak; // para detectar un récord nuevo
   // Se guarda ya (por si se cierra la página), pero NO se muestra hasta el
   // final de la animación: las estadísticas destriparían el resultado.
-  recordResult(stats, round, outcome);
+  recordResult(stats, round, outcome, strategiesCorrect);
 
   // Suspense: las velas aparecen una a una mientras los botones esperan
   upButton.disabled = true;
@@ -292,9 +313,89 @@ async function answer(guess) {
   resultPriceEndLabel.textContent = `Precio ${revealed} ${unit} después`;
   resultPriceEnd.textContent = `${formatPrice(round.finalPrice)} (${formatDate(lastDate)})`;
 
+  renderRoundStrategies(round, strategyResults, outcome);
+
   choiceBox.classList.add("hidden");
   resultBox.classList.remove("hidden");
   renderContext(round);
+}
+
+// ---------------------------------------------------------------------------
+// Estrategias simples (js/strategies.js)
+// ---------------------------------------------------------------------------
+
+// En el resultado: qué habrían hecho las estrategias simples en este gráfico
+// y cuántas veces subió el precio en la historia de ese mercado
+function renderRoundStrategies(round, strategyResults, outcome) {
+  resultStrategies.innerHTML = "";
+  resultStrategies.appendChild(element("p", "strategies-title", "¿Y una estrategia simple?"));
+
+  if (outcome !== "tie") {
+    const list = element("ul", "strategies-list", "");
+    for (const result of strategyResults) {
+      const arrow = result.strategyGuess === "up" ? "▲" : "▼";
+      const verdict = result.outcome === "correct" ? "✅ acierta" : "❌ falla";
+      const item = element("li", result.outcome, "");
+      item.appendChild(element("span", "", `${result.icon} ${result.name}`));
+      // La estrategia de siempre subir no necesita decir qué apuesta
+      const detail = result.key === "alwaysUp" ? verdict : `apuesta ${arrow} · ${verdict}`;
+      item.appendChild(element("span", "strategy-verdict", detail));
+      list.appendChild(item);
+    }
+    resultStrategies.appendChild(list);
+  }
+
+  // % histórico de subidas en ese mercado, temporalidad y plazo
+  const horizon = round.hidden.length;
+  const rate = baseRate(round.timeframe, round.market, horizon);
+  if (rate !== null) {
+    const unit = TIMEFRAMES[round.timeframe].unit;
+    resultStrategies.appendChild(element("p", "strategies-base",
+      `En ${MARKET_IN_SENTENCE[round.market]}, a ${horizon} ${unit} vista, el precio ` +
+      `subió el ${formatPct(rate)} de las veces en todos nuestros datos.`));
+  }
+}
+
+// En las estadísticas: tú contra las estrategias, en las mismas rondas
+function renderVsStrategies() {
+  const vs = stats.vsStrategies;
+  vsStrategiesBody.innerHTML = "";
+  const rows = [["🧑 Tú", vs.correct.you]];
+  for (const strategy of STRATEGIES) {
+    rows.push([`${strategy.icon} ${strategy.name}`, vs.correct[strategy.key] || 0]);
+  }
+  for (const [label, correct] of rows) {
+    const row = document.createElement("tr");
+    row.appendChild(element("td", "", label));
+    row.appendChild(element("td", "", vs.played === 0 ? "–" : correct));
+    row.appendChild(element("td", "", hitRate(correct, vs.played)));
+    vsStrategiesBody.appendChild(row);
+  }
+  // La moneda, como referencia: no se juega, se sabe que acierta la mitad
+  const coinRow = document.createElement("tr");
+  coinRow.className = "reference";
+  coinRow.appendChild(element("td", "", "🪙 Lanzar una moneda"));
+  coinRow.appendChild(element("td", "", "–"));
+  coinRow.appendChild(element("td", "", "50 % (de media)"));
+  vsStrategiesBody.appendChild(coinRow);
+
+  if (vs.played === 0) {
+    vsStrategiesNote.textContent =
+      "Juega unas rondas y verás si lo haces mejor que estas estrategias tan simples.";
+    return;
+  }
+  const best = Math.max(...STRATEGIES.map((s) => vs.correct[s.key] || 0));
+  let verdict;
+  if (vs.correct.you > best) {
+    verdict = "De momento ganas a todas las estrategias simples.";
+  } else if (vs.correct.you === best) {
+    verdict = "De momento empatas con la mejor estrategia simple.";
+  } else {
+    verdict = "De momento, una estrategia simple lo hace mejor que tú.";
+  }
+  vsStrategiesNote.textContent =
+    `Sobre tus mismas ${vs.played} rondas. ${verdict} ` +
+    "Con pocas rondas las diferencias son sobre todo suerte.";
 }
 
 // ---------------------------------------------------------------------------
@@ -446,6 +547,7 @@ function renderStats() {
   renderStreak(stats.currentStreak);
   statBest.textContent = stats.bestStreak;
   statChance.textContent = chanceSentence(stats.correct, stats.played);
+  renderVsStrategies();
 
   renderBreakdown();
 
@@ -1025,6 +1127,10 @@ startOnline(); // ranking online, si está configurado
 initTour(document.getElementById("tour-open")); // visita guiada (sale sola la primera vez)
 
 // Datos de contexto en segundo plano. Si fallan, el juego sigue sin la tarjeta.
+// % históricos de subida (data/base_rates.json). Si fallan, el resultado
+// sale igual, solo que sin esa frase.
+loadBaseRates().catch((error) => console.warn("No se pudieron cargar las tasas históricas:", error));
+
 loadContext()
   .then(() => {
     contextReady = true;

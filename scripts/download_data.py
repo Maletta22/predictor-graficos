@@ -19,6 +19,8 @@ import requests
 import yfinance as yf
 from curl_cffi import requests as curl_requests  # viene instalado con yfinance
 
+import compute_base_rates  # el otro script de esta carpeta
+
 # Carpeta donde se guardan los datos (data/ al lado de scripts/)
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
@@ -458,6 +460,10 @@ def main():
     # Contexto macroeconómico que se muestra tras cada ronda
     for fred in FRED_SERIES:
         download_fred_series(fred["series"], fred["file"], fred["name"])
+
+    # Con los datos ya guardados, recalcular cuántas veces subió el precio
+    # en cada mercado (data/base_rates.json, ver compute_base_rates.py)
+    compute_base_rates.main()
 
 
 if __name__ == "__main__":

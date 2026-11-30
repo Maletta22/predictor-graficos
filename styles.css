@@ -924,6 +924,55 @@ td .with-logo {
   animation: pop 0.4s ease-out both;
 }
 
+/* Estrategias simples en el resultado */
+.strategies {
+  margin-top: 14px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 0.95rem;
+}
+
+.strategies-title {
+  margin: 0 0 6px;
+  font-style: italic;
+  color: var(--muted);
+}
+
+.strategies-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.strategies-list li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 8px;
+  padding: 3px 0;
+}
+
+.strategy-verdict {
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.strategies-list li.correct .strategy-verdict {
+  color: var(--up);
+}
+
+.strategies-list li.wrong .strategy-verdict {
+  color: var(--down);
+}
+
+.strategies-base {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: var(--info-bg);
+  font-size: 0.9rem;
+}
+
 /* Lista "etiqueta: valor" del resultado */
 dl {
   margin: 16px 0;
@@ -1058,7 +1107,21 @@ dd {
   font-style: italic;
 }
 
+/* "Tú contra estrategias simples" */
+.vs-title {
+  margin: 18px 0 8px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Fila de referencia (la moneda), en cursiva y apagada */
+tr.reference td {
+  color: var(--muted);
+  font-style: italic;
+}
+
 .breakdown-header {
+  margin-top: 20px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;

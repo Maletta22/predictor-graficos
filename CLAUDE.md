@@ -103,6 +103,16 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   de que con menos de ~30 rondas por grupo no hay que sacar conclusiones.
 - Formato guardado: `byMarket`, `byHorizon`, `byTimeframe` y `byAsset`, cada uno
   `{ clave: { played, correct } }`; las entradas se crean al jugar.
+- **Estrategias simples** (`js/strategies.js`): tras cada ronda, qué habrían
+  hecho «apostar siempre a que sube» y «seguir la tendencia» (última vela
+  visible frente a 20 velas antes) en ese mismo gráfico, y el % histórico de
+  subidas de ese mercado/temporalidad/plazo (`data/base_rates.json`, lo
+  calcula `scripts/compute_base_rates.py` al final de `download_data.py`;
+  media de los activos del mercado, todos los fragmentos posibles, sin
+  empates). En las estadísticas, tabla «Tú contra estrategias simples» sobre
+  las mismas rondas (`vsStrategies`: `played` y `correct` por estrategia),
+  con la moneda como referencia y un aviso del sesgo de supervivencia en
+  las acciones (elegimos empresas que hoy son grandes).
 - **Comparación con el azar**: probabilidad de obtener ese número de aciertos
   o más lanzando una moneda (test binomial unilateral, p = 0,5). Mostrarlo en
   lenguaje claro: "Con 34 de 60, una moneda lo haría igual de bien o mejor el 18 % de las veces".
@@ -149,6 +159,7 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
 │   ├── sounds.js       # sonidos sintetizados (Web Audio, sin archivos)
 │   ├── context.js      # contexto tras revelar: FED, BCE, eventos, enlace a noticias
 │   ├── tour.js         # visita guiada de 3 pasos (primera visita)
+│   ├── strategies.js   # estrategias simples y % histórico de subidas
 │   ├── online.js       # cuentas por apodo y ranking (Supabase)
 │   └── config.js       # URL y clave pública de Supabase (vacías = sin ranking)
 ├── data/
@@ -156,9 +167,11 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
 │   ├── <ticker>.json   # velas OHLC de cada activo
 │   ├── fed_funds.json  # tipos de la FED, media mensual (FRED, lo genera el script)
 │   ├── ecb_rate.json   # tipo de depósito del BCE, fin de mes (FRED, lo genera el script)
+│   ├── base_rates.json # % de veces que subió el precio por mercado, temporalidad y plazo
 │   └── events.json     # grandes eventos, escrito A MANO (fecha, mercados, título, texto)
 └── scripts/
     ├── download_data.py  # descarga y prepara los datos (se ejecuta a mano)
+    ├── compute_base_rates.py  # % histórico de subidas (lo llama download_data.py)
     └── serve.py          # servidor local para probar (envía en trozos de 64 KB;
                           # `python -m http.server` corta descargas en este PC)
 ```

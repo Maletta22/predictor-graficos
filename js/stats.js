@@ -24,6 +24,9 @@ function emptyStats() {
     byHorizon: {},
     byTimeframe: {},
     byAsset: {},
+    // Tú contra estrategias simples, sobre las MISMAS rondas (ver strategies.js):
+    //   played: rondas comparadas; correct: aciertos de cada uno
+    vsStrategies: { played: 0, correct: { you: 0, alwaysUp: 0, trend: 0 } },
   };
 }
 
@@ -64,7 +67,9 @@ function saveStats(stats) {
 // Apunta el resultado de una ronda y lo guarda.
 //   round: la ronda jugada (de ella sacamos mercado, activo y velas reveladas)
 //   outcome: "correct" | "wrong" | "tie"
-export function recordResult(stats, round, outcome) {
+//   strategiesCorrect: si acertó cada estrategia simple, p. ej.
+//     { alwaysUp: true, trend: false }
+export function recordResult(stats, round, outcome, strategiesCorrect = {}) {
   if (outcome === "tie") {
     // El empate no cuenta: ni suma rondas ni rompe la racha
     stats.ties++;
@@ -75,6 +80,16 @@ export function recordResult(stats, round, outcome) {
     addToGroup(stats.byHorizon, String(round.hidden.length), isCorrect);
     addToGroup(stats.byTimeframe, round.timeframe, isCorrect);
     addToGroup(stats.byAsset, round.ticker, isCorrect);
+
+    // Comparación con las estrategias simples en esta misma ronda
+    const vs = stats.vsStrategies;
+    vs.played++;
+    if (isCorrect) {
+      vs.correct.you++;
+    }
+    for (const [key, strategyCorrect] of Object.entries(strategiesCorrect)) {
+      vs.correct[key] = (vs.correct[key] || 0) + (strategyCorrect ? 1 : 0);
+    }
     if (isCorrect) {
       stats.correct++;
       stats.currentStreak++;

@@ -133,6 +133,8 @@
           <p id="result-change" class="result-change"></p>
           <!-- Insignias: racha, récord, rondas jugadas... (las añade main.js) -->
           <div id="result-badges" class="badges"></div>
+          <!-- Qué habrían hecho las estrategias simples (lo rellena main.js) -->
+          <div id="result-strategies" class="strategies"></div>
           <dl>
             <dt>Activo</dt>
             <dd id="result-asset"></dd>
@@ -178,6 +180,26 @@
       </div>
 
       <p id="stat-chance" class="chance"></p>
+
+      <!-- Tú contra estrategias simples, en las mismas rondas (main.js) -->
+      <h3 class="vs-title">Tú contra estrategias simples</h3>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr><th>Quién</th><th>Aciertos</th><th>% acierto</th></tr>
+          </thead>
+          <tbody id="vs-strategies"></tbody>
+        </table>
+      </div>
+      <p id="vs-strategies-note" class="table-note"></p>
+      <p class="table-note">
+        ¿Por qué «siempre sube» acierta más del 50 %? A largo plazo, la bolsa
+        tiende a subir (las empresas crecen y hay inflación), así que una
+        moneda no es el único listón: si no ganas a «siempre sube», tu análisis
+        no está aportando nada. Ojo: en las acciones el dato está inflado,
+        porque elegimos empresas que hoy son grandes (las que quebraron no
+        están: es el «sesgo de supervivencia»).
+      </p>
 
       <!-- Detalle de las estadísticas: el usuario elige cómo agruparlas -->
       <div class="breakdown-header">
