@@ -143,13 +143,15 @@
             <dt id="result-price-end-label">Precio al final</dt>
             <dd id="result-price-end"></dd>
           </dl>
-          <!-- Qué habrían hecho las estrategias simples (lo rellena main.js) -->
-          <div id="result-strategies" class="strategies"></div>
           <button id="next-round" class="primary">Siguiente gráfico</button>
           <p class="hint">Atajo: <kbd>Enter</kbd></p>
         </div>
       </aside>
     </div>
+
+    <!-- Qué habrían hecho las estrategias simples en este gráfico: una franja
+         horizontal bajo el juego, tras responder (la rellena main.js) -->
+    <section id="strategies" class="card strategies-strip hidden" aria-live="polite"></section>
 
     <p id="message" class="message"></p>
 
@@ -157,15 +159,19 @@
     <section id="context" class="card panel context hidden">
       <h2>¿Qué pasaba en ese periodo?</h2>
       <p id="context-fed" class="context-fed"></p>
-      <ul id="context-events" class="events"></ul>
-      <p class="context-links">
-        <!-- main.js pone el texto y el enlace, p. ej. «S&P 500 noticias 23 de marzo de 2020» -->
-        <a id="context-news" target="_blank" rel="noopener">Buscar noticias de ese día ↗</a>
-      </p>
-      <p class="context-note">
-        Ojo: que un evento coincida con un movimiento no demuestra que lo causara.
-        Los precios reaccionan a muchas cosas a la vez, y a menudo se anticipan a las noticias.
-      </p>
+      <!-- Desplegable: los detalles solo se ven si el usuario los pide -->
+      <details class="more">
+        <summary id="context-more">Ver eventos y noticias de esas fechas</summary>
+        <ul id="context-events" class="events"></ul>
+        <p class="context-links">
+          <!-- main.js pone el texto y el enlace, p. ej. «S&P 500 noticias 23 de marzo de 2020» -->
+          <a id="context-news" target="_blank" rel="noopener">Buscar noticias de ese día ↗</a>
+        </p>
+        <p class="context-note">
+          Ojo: que un evento coincida con un movimiento no demuestra que lo causara.
+          Los precios reaccionan a muchas cosas a la vez, y a menudo se anticipan a las noticias.
+        </p>
+      </details>
     </section>
 
     <!-- Estadísticas del jugador (las rellena main.js) -->
@@ -180,6 +186,9 @@
       </div>
 
       <p id="stat-chance" class="chance"></p>
+
+      <details class="more">
+        <summary>Ver más: tú contra estrategias simples y aciertos por mercado, plazo…</summary>
 
       <!-- Tú contra estrategias simples, en las mismas rondas (main.js) -->
       <h3 class="vs-title">Tú contra estrategias simples</h3>
@@ -230,6 +239,7 @@
         mismas rondas. Con pocas rondas por grupo, los porcentajes cambian mucho:
         no saques conclusiones con menos de unas 30.
       </p>
+      </details>
 
       <p class="stats-footer">
         <span id="stat-ties"></span>
@@ -260,6 +270,8 @@
 
       <p id="ranking-me" class="ranking-me"></p>
 
+      <details class="more">
+        <summary>Ver el ranking (los 20 primeros)</summary>
       <div class="table-scroll">
         <table>
           <thead>
@@ -274,6 +286,7 @@
         a la vez el % de acierto y el número de rondas. Hacen falta 30 rondas
         para aparecer.
       </p>
+      </details>
     </section>
 
     <footer class="footer">

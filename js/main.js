@@ -78,7 +78,7 @@ const resultPriceStart = document.getElementById("result-price-start");
 const resultPriceEnd = document.getElementById("result-price-end");
 const resultPriceEndLabel = document.getElementById("result-price-end-label");
 const resultBadges = document.getElementById("result-badges");
-const resultStrategies = document.getElementById("result-strategies");
+const strategiesStrip = document.getElementById("strategies");
 const nextButton = document.getElementById("next-round");
 
 // Elementos de los ajustes
@@ -215,6 +215,7 @@ async function newRound() {
   settingsNote.textContent = ""; // los ajustes nuevos ya se aplican en esta ronda
   resultBox.classList.add("hidden");
   contextBox.classList.add("hidden");
+  strategiesStrip.classList.add("hidden");
   choiceBox.classList.remove("hidden");
   upButton.disabled = true; // desactivados hasta que el gráfico esté listo
   downButton.disabled = true;
@@ -324,25 +325,25 @@ async function answer(guess) {
 // Estrategias simples (js/strategies.js)
 // ---------------------------------------------------------------------------
 
-// En el resultado: qué habrían hecho las estrategias simples en este gráfico
-// y cuántas veces subió el precio en la historia de ese mercado
+// Bajo el juego, en una franja horizontal: qué habrían hecho las estrategias
+// simples en este gráfico y cuántas veces subió el precio en la historia de
+// ese mercado
 function renderRoundStrategies(round, strategyResults, outcome) {
-  resultStrategies.innerHTML = "";
-  resultStrategies.appendChild(element("p", "strategies-title", "¿Y una estrategia simple?"));
+  strategiesStrip.innerHTML = "";
+  strategiesStrip.appendChild(element("span", "strip-title", "¿Y una estrategia simple?"));
 
   if (outcome !== "tie") {
-    const list = element("ul", "strategies-list", "");
     for (const result of strategyResults) {
       const arrow = result.strategyGuess === "up" ? "▲" : "▼";
       const verdict = result.outcome === "correct" ? "✅ acierta" : "❌ falla";
-      const item = element("li", result.outcome, "");
-      item.appendChild(element("span", "", `${result.icon} ${result.name}`));
+      const item = element("span", `strip-item ${result.outcome}`, "");
+      item.title = result.name; // nombre completo al pasar el ratón
+      item.appendChild(document.createTextNode(`${result.icon} ${result.short}: `));
       // La estrategia de siempre subir no necesita decir qué apuesta
-      const detail = result.key === "alwaysUp" ? verdict : `apuesta ${arrow} · ${verdict}`;
-      item.appendChild(element("span", "strategy-verdict", detail));
-      list.appendChild(item);
+      const detail = result.key === "alwaysUp" ? verdict : `apuesta ${arrow}, ${verdict}`;
+      item.appendChild(element("span", "strip-verdict", detail));
+      strategiesStrip.appendChild(item);
     }
-    resultStrategies.appendChild(list);
   }
 
   // % histórico de subidas en ese mercado, temporalidad y plazo
@@ -350,10 +351,14 @@ function renderRoundStrategies(round, strategyResults, outcome) {
   const rate = baseRate(round.timeframe, round.market, horizon);
   if (rate !== null) {
     const unit = TIMEFRAMES[round.timeframe].unit;
-    resultStrategies.appendChild(element("p", "strategies-base",
+    const item = element("span", "strip-item strip-base",
+      `📊 Históricamente subió el ${formatPct(rate)} de las veces`);
+    item.title =
       `En ${MARKET_IN_SENTENCE[round.market]}, a ${horizon} ${unit} vista, el precio ` +
-      `subió el ${formatPct(rate)} de las veces en todos nuestros datos.`));
+      `subió el ${formatPct(rate)} de las veces en todos nuestros datos.`;
+    strategiesStrip.appendChild(item);
   }
+  strategiesStrip.classList.remove("hidden");
 }
 
 // En las estadísticas: tú contra las estrategias, en las mismas rondas
@@ -476,6 +481,9 @@ function renderContext(round) {
   // 2. Grandes eventos de esas fechas
   contextEvents.innerHTML = "";
   const found = eventsInRange(firstDate, lastDate, round.market);
+  document.getElementById("context-more").textContent = found.length === 0
+    ? "Ver noticias de esas fechas"
+    : `Ver ${found.length === 1 ? "1 gran evento" : `${found.length} grandes eventos`} y noticias de esas fechas`;
   if (found.length === 0) {
     contextEvents.appendChild(element("li", "no-events",
       "No hay grandes eventos registrados en estas fechas. " +
@@ -1075,7 +1083,7 @@ async function startOnline() {
 function onKeyDown(event) {
   // En el desplegable, las flechas cambian la opción: no son atajos
   // Tampoco al escribir en un campo de texto (el apodo del ranking)
-  if (event.target.tagName === "SELECT" || event.target.tagName === "INPUT") {
+  if (["SELECT", "INPUT", "SUMMARY"].includes(event.target.tagName)) {
     return;
   }
   // Con la visita guiada abierta, los atajos no se usan

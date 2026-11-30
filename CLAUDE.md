@@ -90,7 +90,15 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   precio real (formato español, 4 decimales si el precio es menor de 10).
 - Tras revelar: mostrar acierto/fallo, variación en %, activo, fechas reales y
   precios reales (al decidir y N velas después), en un panel lateral junto
-  al gráfico (debajo en móvil).
+  al gráfico (debajo en móvil), que termina con el botón «Siguiente gráfico».
+  Debajo del juego, una **franja horizontal** compacta con las estrategias
+  simples (`#strategies`; en móvil, en columna).
+- Para que la página no sea larga, las secciones de abajo muestran lo
+  principal y el resto va en desplegables `details.more` («Ver…»): en el
+  contexto, a la vista los tipos de interés (eventos y noticias plegados,
+  el texto dice cuántos eventos hay); en las estadísticas, a la vista los
+  totales y la frase de la moneda («tú contra estrategias» y el detalle,
+  plegados); en el ranking, a la vista tu posición (la tabla, plegada).
 
 ## 4. Estadísticas (v1)
 
@@ -103,7 +111,7 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   de que con menos de ~30 rondas por grupo no hay que sacar conclusiones.
 - Formato guardado: `byMarket`, `byHorizon`, `byTimeframe` y `byAsset`, cada uno
   `{ clave: { played, correct } }`; las entradas se crean al jugar.
-- **Estrategias simples** (`js/strategies.js`): tras cada ronda, qué habrían
+- **Estrategias simples** (`js/strategies.js`): tras cada ronda (franja bajo el juego), qué habrían
   hecho «apostar siempre a que sube» y «seguir la tendencia» (última vela
   visible frente a 20 velas antes) en ese mismo gráfico, y el % histórico de
   subidas de ese mercado/temporalidad/plazo (`data/base_rates.json`, lo

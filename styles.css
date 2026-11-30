@@ -924,53 +924,79 @@ td .with-logo {
   animation: pop 0.4s ease-out both;
 }
 
-/* Estrategias simples en el resultado */
-.strategies {
-  margin: 14px 0 16px; /* debajo de los datos del activo, antes del botón */
-  padding-top: 10px;
-  border-top: 1px solid var(--border);
+/* Estrategias simples: franja horizontal bajo el juego, tras responder */
+.strategies-strip {
+  display: flex;
+  flex-wrap: wrap; /* en pantallas estrechas, los elementos bajan de línea */
+  align-items: center;
+  gap: 6px 0;
+  margin-top: 12px;
+  padding: 10px 16px;
   font-size: 0.95rem;
+  animation: slide-in 0.3s ease-out;
 }
 
-.strategies-title {
-  margin: 0 0 6px;
+.strip-title {
+  margin-right: 16px;
   font-style: italic;
   color: var(--muted);
 }
 
-.strategies-list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.strategies-list li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 2px 8px;
-  padding: 3px 0;
-}
-
-.strategy-verdict {
+/* Cada elemento, separado del anterior por una línea vertical fina */
+.strip-item {
+  padding: 0 16px;
+  border-left: 1px solid var(--border);
   white-space: nowrap;
-  color: var(--muted);
 }
 
-.strategies-list li.correct .strategy-verdict {
+.strip-item.correct .strip-verdict {
   color: var(--up);
 }
 
-.strategies-list li.wrong .strategy-verdict {
+.strip-item.wrong .strip-verdict {
   color: var(--down);
 }
 
-.strategies-base {
-  margin: 8px 0 0;
-  padding: 8px 10px;
-  border-radius: 6px;
-  background: var(--info-bg);
-  font-size: 0.9rem;
+.strip-base {
+  color: var(--muted);
+}
+
+/* -------------------------------------------------------------------------
+   Desplegables "Ver más" (contexto, estadísticas, ranking): se ve lo
+   principal y los detalles se abren hacia abajo
+   ------------------------------------------------------------------------- */
+
+details.more {
+  margin-top: 12px;
+}
+
+details.more > summary {
+  display: inline-block;
+  cursor: pointer;
+  list-style: none; /* sin el triángulo por defecto del navegador */
+  color: var(--accent);
+  font-style: italic;
+}
+
+details.more > summary::-webkit-details-marker {
+  display: none;
+}
+
+details.more > summary::after {
+  content: " ▾";
+  font-style: normal;
+}
+
+details.more[open] > summary {
+  margin-bottom: 8px;
+}
+
+details.more[open] > summary::after {
+  content: " ▴";
+}
+
+details.more > summary:hover {
+  color: var(--accent-hover);
 }
 
 /* Lista "etiqueta: valor" del resultado */
@@ -1290,6 +1316,18 @@ td.position {
     left: 12px;
     right: 12px;
     max-width: none;
+  }
+
+  /* En móvil, la franja de estrategias va en columna, sin líneas verticales */
+  .strip-item {
+    padding: 0;
+    border-left: none;
+    white-space: normal;
+  }
+
+  .strategies-strip {
+    flex-direction: column;
+    align-items: flex-start;
   }
 
   /* En móvil, el nombre del mercado va encima de sus activos */

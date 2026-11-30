@@ -16,12 +16,14 @@ export const STRATEGIES = [
   {
     key: "alwaysUp",
     name: "Apostar siempre a que sube",
+    short: "Siempre sube", // nombre corto para la franja del resultado
     icon: "▲",
     guess: () => "up",
   },
   {
     key: "trend",
     name: `Seguir la tendencia (últimas ${TREND_LOOKBACK} velas)`,
+    short: "Seguir la tendencia",
     icon: "📈",
     // Si la última vela cerró más arriba que hace 20 velas, apuesta a que
     // sigue subiendo; si no, a que sigue bajando
