@@ -926,7 +926,7 @@ td .with-logo {
 
 /* Estrategias simples en el resultado */
 .strategies {
-  margin-top: 14px;
+  margin: 14px 0 16px; /* debajo de los datos del activo, antes del botón */
   padding-top: 10px;
   border-top: 1px solid var(--border);
   font-size: 0.95rem;
