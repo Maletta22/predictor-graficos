@@ -186,6 +186,31 @@ kbd {
   align-items: center;
 }
 
+/* Selector de idioma, a la izquierda sin descentrar el título */
+.lang-switch {
+  position: absolute;
+  left: 0;
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--surface);
+}
+
+.lang-switch button {
+  padding: 4px 10px;
+  border-radius: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.lang-switch button.active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
 /* El botón de sonido, a la derecha sin descentrar el título */
 .top-row .icon-button {
   position: absolute;
@@ -762,6 +787,9 @@ button.down:hover:enabled {
 
 .buttons button {
   flex: 1; /* los dos botones del mismo ancho */
+  white-space: nowrap; /* "▼ Down" en una sola línea */
+  padding-left: 8px;
+  padding-right: 8px;
   font-size: 1.2rem;
 }
 
@@ -1305,7 +1333,12 @@ td.position {
   }
 
   .brand {
-    font-size: 2.2rem;
+    font-size: 1.9rem; /* que quepan el selector de idioma y el sonido a los lados */
+  }
+
+  .lang-switch button {
+    padding: 3px 7px;
+    font-size: 0.8rem;
   }
 
   /* En móvil, la visita guiada va fija abajo de la pantalla, a lo ancho */

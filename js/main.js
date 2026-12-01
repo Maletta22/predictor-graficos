@@ -23,6 +23,9 @@ import { fillTicker } from "./ticker.js";
 import { initTour } from "./tour.js";
 import { STRATEGIES, loadBaseRates, baseRate } from "./strategies.js";
 import {
+  t, tName, LANG, LOCALE, setLanguage, translatePage, formatPercent, formatLongDate, formatList,
+} from "./i18n.js";
+import {
   isOnlineConfigured, initOnline, currentPlayer, nicknameError, joinRanking,
   syncStats, fetchRanking, fetchMyPosition, RANKING_MIN_ROUNDS,
 } from "./online.js";
@@ -43,25 +46,30 @@ const BIG_MOVE_PCT = 10;
 // Variación mínima para que la ronda cuente (CLAUDE.md, apartado 3)
 const TIE_THRESHOLD_PCT = 0.1;
 
-// Nombres de los mercados para mostrarlos al usuario
+// Nombres de los mercados para mostrarlos al usuario (traducidos con t)
 const MARKET_NAMES = {
-  indices: "Índices bursátiles",
-  acciones: "Acciones de empresas",
+  indices: t("Índices bursátiles"),
+  acciones: t("Acciones de empresas"),
   forex: "FOREX",
   crypto: "Crypto",
-  materias: "Materias primas",
+  materias: t("Materias primas"),
 };
 // Para frases como «en las acciones de empresas, el precio subió…»
 const MARKET_IN_SENTENCE = {
-  indices: "los índices bursátiles",
-  acciones: "las acciones de empresas",
-  forex: "el FOREX",
-  crypto: "las crypto",
-  materias: "las materias primas",
+  indices: t("los índices bursátiles"),
+  acciones: t("las acciones de empresas"),
+  forex: t("el FOREX"),
+  crypto: t("las crypto"),
+  materias: t("las materias primas"),
 };
 // Antes, índices y acciones iban juntos en "bolsa". Las rondas jugadas
 // entonces siguen guardadas con esa clave y se muestran en su propia fila.
-const OLD_MARKET_NAMES = { bolsa: "Bolsa (rondas antiguas)" };
+const OLD_MARKET_NAMES = { bolsa: t("Bolsa (rondas antiguas)") };
+
+// "velas" / "semanas" en el idioma actual (TIMEFRAMES está en data.js)
+function unitOf(timeframe) {
+  return t(TIMEFRAMES[timeframe].unit);
+}
 
 // Elementos de la página que vamos a usar
 const message = document.getElementById("message");
@@ -152,6 +160,9 @@ let breakdownGroup = "byMarket";
 const assetNames = {};
 const settings = loadSettings();
 
+// Traducir los textos del HTML antes de nada (en español no cambia nada)
+translatePage();
+
 createCandleChart(document.getElementById("chart"));
 drawBackdrop(document.getElementById("backdrop"));
 
@@ -176,33 +187,28 @@ function evaluateGuess(round, guess) {
 }
 
 // ---------------------------------------------------------------------------
-// Formatos en español
+// Formatos (dependen del idioma: ver i18n.js)
 // ---------------------------------------------------------------------------
 
-// 3.2549 → "3,25 %"
+// 3.2549 → "3,25 %" (español) / "3.25%" (inglés)
 function formatPct(value) {
-  return `${value.toLocaleString("es-ES", { maximumFractionDigits: 2 })} %`;
+  return formatPercent(value);
 }
 
-// Precio real con separadores españoles. Los precios pequeños (divisas como
-// EUR/USD ≈ 1,08) necesitan 4 decimales; el resto, 2.
-// 8169.87 → "8.169,87"   1.0835 → "1,0835"
+// Precio real con los separadores del idioma. Los precios pequeños (divisas
+// como EUR/USD ≈ 1,08) necesitan 4 decimales; el resto, 2.
+// 8169.87 → "8.169,87" / "8,169.87"
 function formatPrice(value) {
   const decimals = value < 10 ? 4 : 2;
-  return value.toLocaleString("es-ES", {
+  return value.toLocaleString(LOCALE, {
     minimumFractionDigits: decimals,
     maximumFractionDigits: decimals,
   });
 }
 
-// "2021-03-01" → "1 de marzo de 2021"
+// "2021-03-01" → "1 de marzo de 2021" / "March 1, 2021"
 function formatDate(isoDate) {
-  return new Date(isoDate).toLocaleDateString("es-ES", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC", // las fechas son días, sin hora: evitar desfases de zona horaria
-  });
+  return formatLongDate(isoDate);
 }
 
 // ---------------------------------------------------------------------------
@@ -226,22 +232,23 @@ async function newRound() {
   blockedByFilters = problem !== null && problem.blocking;
   if (blockedByFilters) {
     currentRound = null;
-    question.textContent = "Ajusta los filtros de arriba para poder jugar.";
+    question.textContent = t("Ajusta los filtros de arriba para poder jugar.");
     return;
   }
 
   try {
     currentRound = await pickRandomRound(
       settings.revealCount, settings.tickers, currentRange(), settings.timeframe);
-    const unit = TIMEFRAMES[currentRound.timeframe].unit; // "velas" o "semanas"
-    question.textContent =
-      `¿Qué hará el precio en las próximas ${currentRound.hidden.length} ${unit}?`;
+    question.textContent = t("¿Qué hará el precio en las próximas {n} {unit}?", {
+      n: currentRound.hidden.length,
+      unit: unitOf(currentRound.timeframe), // "velas" o "semanas"
+    });
     setTimeframe(currentRound.timeframe); // etiquetas "Día" o "Semana" del eje
     drawCandles(currentRound.visible);
     upButton.disabled = false;
     downButton.disabled = false;
   } catch (error) {
-    message.textContent = `Error al cargar los datos: ${error.message}`;
+    message.textContent = t("Error al cargar los datos: {error}", { error: error.message });
     console.error(error);
   }
 }
@@ -273,7 +280,7 @@ async function answer(guess) {
   // Suspense: las velas aparecen una a una mientras los botones esperan
   upButton.disabled = true;
   downButton.disabled = true;
-  question.textContent = "Revelando…";
+  question.textContent = t("Revelando…");
   await revealCandles(round.visible, round.hidden, round.decisionPrice);
 
   renderStats();
@@ -285,21 +292,23 @@ async function answer(guess) {
   }
 
   if (outcome === "correct") {
-    resultTitle.textContent = "✅ ¡Acierto!";
+    resultTitle.textContent = t("✅ ¡Acierto!");
   } else if (outcome === "wrong") {
-    resultTitle.textContent = "❌ Fallo";
+    resultTitle.textContent = t("❌ Fallo");
   } else {
-    resultTitle.textContent = "➖ Empate: esta ronda no cuenta";
+    resultTitle.textContent = t("➖ Empate: esta ronda no cuenta");
   }
   resultTitle.className = `result-title ${outcome}`;
   resultBox.className = `card panel ${outcome}`; // franja de color arriba
 
   const revealed = round.hidden.length;
-  const unit = TIMEFRAMES[round.timeframe].unit; // "velas" o "semanas"
-  const direction = changePct > 0 ? "subió" : "bajó";
+  const unit = unitOf(round.timeframe); // "velas" o "semanas"
+  const changeText = changePct > 0
+    ? "En las {n} {unit} siguientes el precio subió un {pct}."
+    : "En las {n} {unit} siguientes el precio bajó un {pct}.";
   resultChange.textContent =
-    `En las ${revealed} ${unit} siguientes el precio ${direction} un ${formatPct(Math.abs(changePct))}.` +
-    (outcome === "tie" ? ` (Menos de un ${TIE_THRESHOLD_PCT.toLocaleString("es-ES")} % se considera empate.)` : "");
+    t(changeText, { n: revealed, unit, pct: formatPct(Math.abs(changePct)) }) +
+    (outcome === "tie" ? " " + t("(Menos de un {pct} se considera empate.)", { pct: formatPct(TIE_THRESHOLD_PCT) }) : "");
 
   const firstDate = round.visible[0].t;
   const decisionDate = round.visible[round.visible.length - 1].t;
@@ -308,10 +317,10 @@ async function answer(guess) {
   resultAsset.innerHTML = "";
   resultAsset.className = "with-logo";
   resultAsset.appendChild(createLogo(round.ticker, round.name, "large"));
-  resultAsset.appendChild(element("span", "", `${round.name} (${MARKET_NAMES[round.market]})`));
-  resultDates.textContent = `Del ${formatDate(firstDate)} al ${formatDate(lastDate)}`;
+  resultAsset.appendChild(element("span", "", `${tName(round.name)} (${MARKET_NAMES[round.market]})`));
+  resultDates.textContent = t("Del {from} al {to}", { from: formatDate(firstDate), to: formatDate(lastDate) });
   resultPriceStart.textContent = `${formatPrice(round.decisionPrice)} (${formatDate(decisionDate)})`;
-  resultPriceEndLabel.textContent = `Precio ${revealed} ${unit} después`;
+  resultPriceEndLabel.textContent = t("Precio {n} {unit} después", { n: revealed, unit });
   resultPriceEnd.textContent = `${formatPrice(round.finalPrice)} (${formatDate(lastDate)})`;
 
   renderRoundStrategies(round, strategyResults, outcome);
@@ -330,17 +339,19 @@ async function answer(guess) {
 // ese mercado
 function renderRoundStrategies(round, strategyResults, outcome) {
   strategiesStrip.innerHTML = "";
-  strategiesStrip.appendChild(element("span", "strip-title", "¿Y una estrategia simple?"));
+  strategiesStrip.appendChild(element("span", "strip-title", t("¿Y una estrategia simple?")));
 
   if (outcome !== "tie") {
     for (const result of strategyResults) {
       const arrow = result.strategyGuess === "up" ? "▲" : "▼";
-      const verdict = result.outcome === "correct" ? "✅ acierta" : "❌ falla";
+      const verdict = result.outcome === "correct" ? t("✅ acierta") : t("❌ falla");
       const item = element("span", `strip-item ${result.outcome}`, "");
-      item.title = result.name; // nombre completo al pasar el ratón
-      item.appendChild(document.createTextNode(`${result.icon} ${result.short}: `));
+      item.title = t(result.name); // nombre completo al pasar el ratón
+      item.appendChild(document.createTextNode(`${result.icon} ${t(result.short)}: `));
       // La estrategia de siempre subir no necesita decir qué apuesta
-      const detail = result.key === "alwaysUp" ? verdict : `apuesta ${arrow}, ${verdict}`;
+      const detail = result.key === "alwaysUp"
+        ? verdict
+        : t("apuesta {arrow}, {verdict}", { arrow, verdict });
       item.appendChild(element("span", "strip-verdict", detail));
       strategiesStrip.appendChild(item);
     }
@@ -350,12 +361,12 @@ function renderRoundStrategies(round, strategyResults, outcome) {
   const horizon = round.hidden.length;
   const rate = baseRate(round.timeframe, round.market, horizon);
   if (rate !== null) {
-    const unit = TIMEFRAMES[round.timeframe].unit;
+    const unit = unitOf(round.timeframe);
     const item = element("span", "strip-item strip-base",
-      `📊 Históricamente subió el ${formatPct(rate)} de las veces`);
-    item.title =
-      `En ${MARKET_IN_SENTENCE[round.market]}, a ${horizon} ${unit} vista, el precio ` +
-      `subió el ${formatPct(rate)} de las veces en todos nuestros datos.`;
+      t("📊 Históricamente subió el {pct} de las veces", { pct: formatPct(rate) }));
+    item.title = t(
+      "En {market}, a {n} {unit} vista, el precio subió el {pct} de las veces en todos nuestros datos.",
+      { market: MARKET_IN_SENTENCE[round.market], n: horizon, unit, pct: formatPct(rate) });
     strategiesStrip.appendChild(item);
   }
   strategiesStrip.classList.remove("hidden");
@@ -365,9 +376,9 @@ function renderRoundStrategies(round, strategyResults, outcome) {
 function renderVsStrategies() {
   const vs = stats.vsStrategies;
   vsStrategiesBody.innerHTML = "";
-  const rows = [["🧑 Tú", vs.correct.you]];
+  const rows = [[t("🧑 Tú"), vs.correct.you]];
   for (const strategy of STRATEGIES) {
-    rows.push([`${strategy.icon} ${strategy.name}`, vs.correct[strategy.key] || 0]);
+    rows.push([`${strategy.icon} ${t(strategy.name)}`, vs.correct[strategy.key] || 0]);
   }
   for (const [label, correct] of rows) {
     const row = document.createElement("tr");
@@ -379,28 +390,28 @@ function renderVsStrategies() {
   // La moneda, como referencia: no se juega, se sabe que acierta la mitad
   const coinRow = document.createElement("tr");
   coinRow.className = "reference";
-  coinRow.appendChild(element("td", "", "🪙 Lanzar una moneda"));
+  coinRow.appendChild(element("td", "", t("🪙 Lanzar una moneda")));
   coinRow.appendChild(element("td", "", "–"));
-  coinRow.appendChild(element("td", "", "50 % (de media)"));
+  coinRow.appendChild(element("td", "", t("{pct} (de media)", { pct: formatPct(50) })));
   vsStrategiesBody.appendChild(coinRow);
 
   if (vs.played === 0) {
     vsStrategiesNote.textContent =
-      "Juega unas rondas y verás si lo haces mejor que estas estrategias tan simples.";
+      t("Juega unas rondas y verás si lo haces mejor que estas estrategias tan simples.");
     return;
   }
   const best = Math.max(...STRATEGIES.map((s) => vs.correct[s.key] || 0));
   let verdict;
   if (vs.correct.you > best) {
-    verdict = "De momento ganas a todas las estrategias simples.";
+    verdict = t("De momento ganas a todas las estrategias simples.");
   } else if (vs.correct.you === best) {
-    verdict = "De momento empatas con la mejor estrategia simple.";
+    verdict = t("De momento empatas con la mejor estrategia simple.");
   } else {
-    verdict = "De momento, una estrategia simple lo hace mejor que tú.";
+    verdict = t("De momento, una estrategia simple lo hace mejor que tú.");
   }
   vsStrategiesNote.textContent =
-    `Sobre tus mismas ${vs.played} rondas. ${verdict} ` +
-    "Con pocas rondas las diferencias son sobre todo suerte.";
+    t("Sobre tus mismas {n} rondas.", { n: vs.played }) + ` ${verdict} ` +
+    t("Con pocas rondas las diferencias son sobre todo suerte.");
 }
 
 // ---------------------------------------------------------------------------
@@ -412,17 +423,17 @@ function renderBadges(outcome, changePct, previousBest) {
   const badges = [];
 
   if (outcome === "correct" && stats.currentStreak >= FIRE_STREAK) {
-    badges.push(`🔥 ¡${stats.currentStreak} seguidas!`);
+    badges.push(t("🔥 ¡{n} seguidas!", { n: stats.currentStreak }));
   }
   // Récord nuevo (solo a partir de 3, para que no salga en las primeras rondas)
   if (stats.bestStreak > previousBest && stats.bestStreak >= NEW_RECORD_MIN) {
-    badges.push("🏆 ¡Nueva mejor racha!");
+    badges.push(t("🏆 ¡Nueva mejor racha!"));
   }
   if (outcome !== "tie" && ROUND_MILESTONES.includes(stats.played)) {
-    badges.push(`🎯 ¡${stats.played} rondas jugadas!`);
+    badges.push(t("🎯 ¡{n} rondas jugadas!", { n: stats.played }));
   }
   if (Math.abs(changePct) >= BIG_MOVE_PCT) {
-    badges.push(`⚡ Movimiento brusco: más del ${BIG_MOVE_PCT} %`);
+    badges.push(t("⚡ Movimiento brusco: más del {pct}", { pct: formatPct(BIG_MOVE_PCT) }));
   }
 
   resultBadges.innerHTML = "";
@@ -437,7 +448,7 @@ function renderBadges(outcome, changePct, previousBest) {
 
 // 5.33 → "5,33 %"
 function formatRate(value) {
-  return `${value.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} %`;
+  return formatPercent(value, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 // Crea un elemento HTML con una clase y un texto
@@ -453,14 +464,17 @@ function element(tag, className, text) {
 function rateSentence(bank, ofBank, firstDate, lastDate) {
   const rates = describeRates(bank, firstDate, lastDate);
   if (rates === null && bank === "ecb") {
-    return "Aún no existían los tipos del BCE (el euro y el BCE empezaron en 1999).";
+    return t("Aún no existían los tipos del BCE (el euro y el BCE empezaron en 1999).");
   }
   if (rates === null) {
-    return `No hay datos de tipos ${ofBank} para estas fechas.`;
+    return t("No hay datos de tipos {bank} para estas fechas.", { bank: t(ofBank) });
   }
-  const trendText = { up: "subieron", down: "bajaron", flat: "se mantuvieron estables" }[rates.trend];
-  return `Tipos de interés ${ofBank}: ${formatRate(rates.start)} al inicio del gráfico ` +
-    `y ${formatRate(rates.end)} al final (${trendText}).`;
+  const trendText = {
+    up: t("subieron"), down: t("bajaron"), flat: t("se mantuvieron estables"),
+  }[rates.trend];
+  return t("Tipos de interés {bank}: {start} al inicio del gráfico y {end} al final ({trend}).", {
+    bank: t(ofBank), start: formatRate(rates.start), end: formatRate(rates.end), trend: trendText,
+  });
 }
 
 function renderContext(round) {
@@ -481,30 +495,38 @@ function renderContext(round) {
   // 2. Grandes eventos de esas fechas
   contextEvents.innerHTML = "";
   const found = eventsInRange(firstDate, lastDate, round.market);
-  document.getElementById("context-more").textContent = found.length === 0
-    ? "Ver noticias de esas fechas"
-    : `Ver ${found.length === 1 ? "1 gran evento" : `${found.length} grandes eventos`} y noticias de esas fechas`;
+  let moreText = t("Ver noticias de esas fechas");
+  if (found.length === 1) {
+    moreText = t("Ver 1 gran evento y noticias de esas fechas");
+  } else if (found.length > 1) {
+    moreText = t("Ver {n} grandes eventos y noticias de esas fechas", { n: found.length });
+  }
+  document.getElementById("context-more").textContent = moreText;
   if (found.length === 0) {
     contextEvents.appendChild(element("li", "no-events",
-      "No hay grandes eventos registrados en estas fechas. " +
-      "Aun así el precio se movió: el día a día del mercado también mueve los precios."));
+      t("No hay grandes eventos registrados en estas fechas. Aun así el precio se movió: " +
+        "el día a día del mercado también mueve los precios.")));
   }
   for (const event of found) {
     const item = document.createElement("li");
     item.appendChild(element("span", "event-date", formatDate(event.date)));
     if (event.date > decisionDate) {
-      item.appendChild(element("span", "event-tag", "tras tu decisión"));
+      item.appendChild(element("span", "event-tag", t("tras tu decisión")));
     }
-    item.appendChild(element("span", "event-title", event.title));
-    item.appendChild(element("p", "event-text", event.text));
+    // Cada evento trae su texto en español y en inglés (title_en, text_en)
+    const english = LANG === "en" && event.title_en;
+    item.appendChild(element("span", "event-title", english ? event.title_en : event.title));
+    item.appendChild(element("p", "event-text", english ? event.text_en : event.text));
     contextEvents.appendChild(item);
   }
 
   // 3. Enlace a Google: activo + "noticias" + el día de tu decisión
   //    (p. ej. "S&P 500 noticias 23 de marzo de 2020")
-  const searchText = `${searchName(round.name)} noticias ${formatDate(decisionDate)}`;
+  const searchText = t("{asset} noticias {date}", {
+    asset: searchName(tName(round.name)), date: formatDate(decisionDate),
+  });
   contextNews.href = newsSearchUrl(searchText);
-  contextNews.textContent = `Buscar en Google: «${searchText}» ↗`;
+  contextNews.textContent = t("Buscar en Google: «{text}» ↗", { text: searchText });
 
   contextBox.classList.remove("hidden");
 }
@@ -521,19 +543,22 @@ function hitRate(correct, played) {
 // Frase de comparación con el azar (test binomial, ver stats.js)
 function chanceSentence(correct, played) {
   if (played === 0) {
-    return "Juega unas rondas y te comparo con una moneda lanzada al aire.";
+    return t("Juega unas rondas y te comparo con una moneda lanzada al aire.");
   }
   const probability = coinProbabilityAtLeast(correct, played);
   const pct = Math.round(probability * 100);
-  const howOften = probability < 0.01 ? "menos del 1 %" : `el ${formatPct(pct)}`;
-  let sentence =
-    `🪙 Con ${correct} de ${played}, una moneda lo haría igual de bien o mejor ${howOften} de las veces.`;
+  const howOften = probability < 0.01
+    ? t("menos del {pct}", { pct: formatPct(1) })
+    : t("el {pct}", { pct: formatPct(pct) });
+  let sentence = t(
+    "🪙 Con {correct} de {played}, una moneda lo haría igual de bien o mejor {howOften} de las veces.",
+    { correct, played, howOften });
 
   // Comentarios extra, solo con suficientes rondas para que signifiquen algo
   if (played >= 20 && probability < 0.05) {
-    sentence += " 🧠 Con tantas rondas, ya es difícil atribuirlo solo a la suerte.";
+    sentence += " " + t("🧠 Con tantas rondas, ya es difícil atribuirlo solo a la suerte.");
   } else if (played >= 20 && correct / played < 0.45) {
-    sentence += " 🙃 Vas peor que la moneda: ¿y si apostaras justo lo contrario?";
+    sentence += " " + t("🙃 Vas peor que la moneda: ¿y si apostaras justo lo contrario?");
   }
   return sentence;
 }
@@ -559,7 +584,7 @@ function renderStats() {
 
   renderBreakdown();
 
-  statTies.textContent = stats.ties > 0 ? `Empates (no cuentan): ${stats.ties}` : "";
+  statTies.textContent = stats.ties > 0 ? t("Empates (no cuentan): {n}", { n: stats.ties }) : "";
 }
 
 // Filas de la tabla de detalle según la pestaña elegida.
@@ -581,16 +606,16 @@ function breakdownRows() {
     return rows;
   }
   if (breakdownGroup === "byTimeframe") {
-    return Object.keys(TIMEFRAMES).map((tf) => [TIMEFRAMES[tf].name, entry(tf)]);
+    return Object.keys(TIMEFRAMES).map((tf) => [t(TIMEFRAMES[tf].name), entry(tf)]);
   }
   if (breakdownGroup === "byHorizon") {
-    const labels = { 10: "10 velas (corto plazo)", 50: "50 velas (largo plazo)" };
-    return REVEAL_OPTIONS.map((n) => [labels[n] || `${n} velas`, entry(String(n))]);
+    const labels = { 10: t("10 velas (corto plazo)"), 50: t("50 velas (largo plazo)") };
+    return REVEAL_OPTIONS.map((n) => [labels[n] || t("{n} velas", { n }), entry(String(n))]);
   }
   // byAsset: solo los activos jugados, de más a menos rondas
   return Object.keys(group)
     .sort((a, b) => group[b].played - group[a].played)
-    .map((ticker) => [assetNames[ticker] || ticker, group[ticker], ticker]);
+    .map((ticker) => [tName(assetNames[ticker] || ticker), group[ticker], ticker]);
 }
 
 // "Moneda*": probabilidad de que una moneda lo haga igual de bien o mejor
@@ -599,7 +624,7 @@ function coinCell(correct, played) {
     return "–";
   }
   const probability = coinProbabilityAtLeast(correct, played);
-  return probability < 0.01 ? "< 1 %" : formatPct(Math.round(probability * 100));
+  return probability < 0.01 ? `< ${formatPct(1)}` : formatPct(Math.round(probability * 100));
 }
 
 // Rellena la tabla de detalle y marca la pestaña elegida
@@ -609,13 +634,14 @@ function renderBreakdown() {
     button.classList.toggle("active", isActive);
     button.setAttribute("aria-pressed", isActive);
   }
-  breakdownColumn.textContent = { byMarket: "Mercado", byHorizon: "Plazo", byTimeframe: "Temporalidad", byAsset: "Activo" }[breakdownGroup];
+  breakdownColumn.textContent = t(
+    { byMarket: "Mercado", byHorizon: "Plazo", byTimeframe: "Temporalidad", byAsset: "Activo" }[breakdownGroup]);
 
   statBreakdown.innerHTML = "";
   const rows = breakdownRows();
   if (rows.length === 0) {
     const row = document.createElement("tr");
-    const cell = element("td", "empty", "Aún no hay rondas apuntadas por activo.");
+    const cell = element("td", "empty", t("Aún no hay rondas apuntadas por activo."));
     cell.colSpan = 5; // la celda ocupa las 5 columnas
     row.appendChild(cell);
     statBreakdown.appendChild(row);
@@ -652,7 +678,7 @@ function onBreakdownTabClick(event) {
 
 function onResetStats() {
   // confirm() muestra una ventana de "Aceptar / Cancelar" del navegador
-  if (confirm("¿Seguro que quieres borrar todas tus estadísticas?")) {
+  if (confirm(t("¿Seguro que quieres borrar todas tus estadísticas?"))) {
     stats = resetStats();
     syncAndRenderRanking(); // en el ranking también vuelves a 0 rondas
     renderStats();
@@ -682,7 +708,7 @@ function filterProblem() {
     return null; // aún no se ha cargado la lista de activos
   }
   if (settings.fromYear !== "" && settings.toYear !== "" && settings.fromYear > settings.toYear) {
-    return { blocking: true, text: "⚠️ El año «desde» es posterior al año «hasta»." };
+    return { blocking: true, text: t("⚠️ El año «desde» es posterior al año «hasta».") };
   }
 
   const candidates = assetsForChoice(assetList, settings.tickers);
@@ -693,22 +719,25 @@ function filterProblem() {
     const asset = candidates[0];
     return {
       blocking: true,
-      text: `⚠️ No hay datos de ${asset.name} en esas fechas: tiene datos de ` +
-        `${asset.first.slice(0, 4)} a ${asset.last.slice(0, 4)}. Cambia el activo o las fechas.`,
+      text: t("⚠️ No hay datos de {asset} en esas fechas: tiene datos de {from} a {to}. " +
+        "Cambia el activo o las fechas.", {
+        asset: tName(asset.name), from: asset.first.slice(0, 4), to: asset.last.slice(0, 4),
+      }),
     };
   }
   if (available.length === 0) {
     return {
       blocking: true,
-      text: "⚠️ Ningún activo tiene datos suficientes en esas fechas. Cambia el activo o las fechas.",
+      text: t("⚠️ Ningún activo tiene datos suficientes en esas fechas. Cambia el activo o las fechas."),
     };
   }
   if (available.length < candidates.length) {
-    const missing = candidates.filter((a) => !available.includes(a)).map((a) => a.name);
+    const missing = candidates.filter((a) => !available.includes(a)).map((a) => tName(a.name));
     return {
       blocking: false,
-      text: `ℹ️ En esas fechas hay datos de ${available.length} de ${candidates.length} activos. ` +
-        `Sin datos: ${missing.join(", ")}.`,
+      text: t("ℹ️ En esas fechas hay datos de {available} de {total} activos. Sin datos: {missing}.", {
+        available: available.length, total: candidates.length, missing: missing.join(", "),
+      }),
     };
   }
   return null;
@@ -764,7 +793,7 @@ function toggleMarket(market) {
 // Los mercados elegidos enteros se nombran por el mercado, no activo a activo.
 function selectionSummary() {
   if (settings.tickers.length === 0) {
-    return `Todos (${assetList.length})`;
+    return t("Todos ({n})", { n: assetList.length });
   }
   const parts = [];
   for (const market of Object.keys(MARKET_NAMES)) {
@@ -773,16 +802,13 @@ function selectionSummary() {
     if (chosen.length > 0 && chosen.length === inMarket.length) {
       parts.push(MARKET_NAMES[market]);
     } else {
-      parts.push(...chosen.map((a) => a.name));
+      parts.push(...chosen.map((a) => tName(a.name)));
     }
   }
   if (parts.length > 4) {
-    return `${parts.slice(0, 3).join(", ")} y ${parts.length - 3} más`;
+    return formatList([...parts.slice(0, 3), t("{n} más", { n: parts.length - 3 })]);
   }
-  if (parts.length > 1) {
-    return `${parts.slice(0, -1).join(", ")} y ${parts[parts.length - 1]}`;
-  }
-  return parts[0];
+  return formatList(parts); // "A, B y C" / "A, B, and C"
 }
 
 // Marca en el selector lo elegido y los activos sin datos en esas fechas
@@ -801,8 +827,10 @@ function renderAssetPicker() {
     const noData = !hasDataInRange(asset);
     chip.classList.toggle("no-data", noData); // se ve tachado y apagado
     chip.title = noData
-      ? `Sin datos en esas fechas (los hay de ${asset.first.slice(0, 4)} a ${asset.last.slice(0, 4)})`
-      : `Datos desde ${asset.first.slice(0, 4)}`;
+      ? t("Sin datos en esas fechas (los hay de {from} a {to})", {
+        from: asset.first.slice(0, 4), to: asset.last.slice(0, 4),
+      })
+      : t("Datos desde {year}", { year: asset.first.slice(0, 4) });
   }
   for (const chip of assetTable.querySelectorAll("[data-market]")) {
     const marketTickers = assetsOfMarket(chip.dataset.market).map((a) => a.ticker);
@@ -862,7 +890,7 @@ function renderSettings() {
 
   // Botón de sonido: 🔊 activado, 🔇 silenciado
   soundToggle.textContent = settings.sound ? "🔊" : "🔇";
-  soundToggle.setAttribute("aria-label", settings.sound ? "Silenciar sonidos" : "Activar sonidos");
+  soundToggle.setAttribute("aria-label", settings.sound ? t("Silenciar sonidos") : t("Activar sonidos"));
   setSoundEnabled(settings.sound);
 }
 
@@ -884,7 +912,7 @@ function changeSetting(key, value) {
     // que saltarse, así que se prueba ya con los filtros nuevos
     newRound();
   } else {
-    settingsNote.textContent = "Se aplicará en el siguiente gráfico.";
+    settingsNote.textContent = t("Se aplicará en el siguiente gráfico.");
   }
 }
 
@@ -900,8 +928,8 @@ function fillYearSelects(assets) {
   const firstYear = Math.min(...assets.map((a) => Number(a.first.slice(0, 4))));
   const lastYear = Math.max(...assets.map((a) => Number(a.last.slice(0, 4))));
   for (let year = firstYear; year <= lastYear; year++) {
-    fromYearSelect.appendChild(selectOption(String(year), `Desde ${year}`));
-    toYearSelect.appendChild(selectOption(String(year), `Hasta ${year}`));
+    fromYearSelect.appendChild(selectOption(String(year), t("Desde {year}", { year })));
+    toYearSelect.appendChild(selectOption(String(year), t("Hasta {year}", { year })));
   }
 }
 
@@ -940,7 +968,7 @@ async function fillAssetPicker() {
     for (const asset of assetsOfMarket(market)) {
       const chip = chipButton("asset", "", { ticker: asset.ticker });
       chip.appendChild(createLogo(asset.ticker, asset.name, "small"));
-      chip.appendChild(document.createTextNode(asset.name));
+      chip.appendChild(document.createTextNode(tName(asset.name)));
       chips.appendChild(chip);
       assetNames[asset.ticker] = asset.name;
     }
@@ -992,12 +1020,13 @@ async function renderRanking() {
     if (player === null) {
       rankingMe.textContent = "";
     } else if (stats.played < RANKING_MIN_ROUNDS) {
-      rankingMe.textContent =
-        `Juegas como ${player.nickname}. Te faltan ${RANKING_MIN_ROUNDS - stats.played} ` +
-        "rondas para aparecer en el ranking.";
+      rankingMe.textContent = t(
+        "Juegas como {nickname}. Te faltan {n} rondas para aparecer en el ranking.",
+        { nickname: player.nickname, n: RANKING_MIN_ROUNDS - stats.played });
     } else {
       const position = await fetchMyPosition(stats);
-      rankingMe.textContent = `Juegas como ${player.nickname}: vas en la posición ${position}.`;
+      rankingMe.textContent = t("Juegas como {nickname}: vas en la posición {position}.",
+        { nickname: player.nickname, position });
     }
 
     // La tabla
@@ -1005,7 +1034,8 @@ async function renderRanking() {
     rankingBody.innerHTML = "";
     if (rows.length === 0) {
       const row = document.createElement("tr");
-      const cell = element("td", "empty", `Aún nadie ha llegado a ${RANKING_MIN_ROUNDS} rondas. ¡Sé el primero!`);
+      const cell = element("td", "empty",
+        t("Aún nadie ha llegado a {n} rondas. ¡Sé el primero!", { n: RANKING_MIN_ROUNDS }));
       cell.colSpan = 5;
       row.appendChild(cell);
       rankingBody.appendChild(row);
@@ -1025,7 +1055,7 @@ async function renderRanking() {
     });
   } catch (error) {
     console.warn("No se pudo cargar el ranking:", error);
-    rankingMe.textContent = "No se pudo cargar el ranking. Prueba a actualizarlo en un rato.";
+    rankingMe.textContent = t("No se pudo cargar el ranking. Prueba a actualizarlo en un rato.");
   }
 }
 
@@ -1047,7 +1077,7 @@ async function onJoinSubmit(event) {
   const nickname = nicknameInput.value.trim();
   const problem = nicknameError(nickname);
   if (problem !== null) {
-    joinError.textContent = problem;
+    joinError.textContent = t(problem);
     return;
   }
   joinError.textContent = "";
@@ -1055,7 +1085,7 @@ async function onJoinSubmit(event) {
     await joinRanking(nickname, stats);
     renderRanking();
   } catch (error) {
-    joinError.textContent = error.message || "No se pudo crear la cuenta. Inténtalo de nuevo.";
+    joinError.textContent = t(error.message || "No se pudo crear la cuenta. Inténtalo de nuevo.");
     console.warn(error);
   }
 }
@@ -1117,6 +1147,20 @@ timeframeOptions.addEventListener("click", onTimeframeClick);
 breakdownTabs.addEventListener("click", onBreakdownTabClick);
 soundToggle.addEventListener("click", onSoundToggle);
 joinForm.addEventListener("submit", onJoinSubmit);
+
+// Selector de idioma: marca el actual y, al pulsar otro, recarga la página
+const langSwitch = document.getElementById("lang-switch");
+for (const button of langSwitch.querySelectorAll("button")) {
+  const isActive = button.dataset.lang === LANG;
+  button.classList.toggle("active", isActive);
+  button.setAttribute("aria-pressed", isActive);
+}
+langSwitch.addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button !== null && button.dataset.lang !== LANG) {
+    setLanguage(button.dataset.lang);
+  }
+});
 rankingRefresh.addEventListener("click", renderRanking);
 assetPicker.addEventListener("click", onAssetPickerClick);
 fromYearSelect.addEventListener("change", onYearChange);

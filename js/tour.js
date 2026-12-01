@@ -4,6 +4,8 @@
 //
 // Se recuerda que ya se vio con una marca en localStorage, como los ajustes.
 
+import { t } from "./i18n.js";
+
 const STORAGE_KEY = "updown-tour-done";
 
 // Los pasos: título, texto y qué parte de la página se resalta (selector CSS)
@@ -70,11 +72,11 @@ function clearHighlight() {
 
 function showStep() {
   const current = STEPS[step];
-  counter.textContent = `Paso ${step + 1} de ${STEPS.length}`;
-  title.textContent = current.title;
-  text.textContent = current.text;
+  counter.textContent = t("Paso {n} de {total}", { n: step + 1, total: STEPS.length });
+  title.textContent = t(current.title);
+  text.textContent = t(current.text);
   const isLast = step === STEPS.length - 1;
-  nextButton.textContent = isLast ? "¡A jugar!" : "Siguiente →";
+  nextButton.textContent = isLast ? t("¡A jugar!") : t("Siguiente →");
   skipButton.classList.toggle("hidden", isLast); // en el último paso sobra "Saltar"
 
   clearHighlight();

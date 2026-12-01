@@ -8,6 +8,8 @@
 // seguidas como en cualquier gráfico. Cierres excepcionales (p. ej. tras el
 // 11-S): dejan un hueco vacío por cada día laborable sin cotizar.
 
+import { t, LOCALE } from "./i18n.js";
+
 const SECONDS_PER_DAY = 24 * 60 * 60;
 
 // 4 o más días LABORABLES sin cotizar entre dos velas = cierre excepcional
@@ -103,7 +105,7 @@ function dayToTime(day) {
 // Y al revés: de "tiempo" a etiqueta visible ("Día 1" es la primera vela;
 // en la semanal, "Semana 1")
 function timeToLabel(time) {
-  const word = timeframe === "1w" ? "Semana" : "Día";
+  const word = timeframe === "1w" ? t("Semana") : t("Día");
   return `${word} ${time / SECONDS_PER_DAY + 1}`;
 }
 
@@ -112,7 +114,7 @@ export function createCandleChart(container) {
   chart = LightweightCharts.createChart(container, {
     autoSize: true, // se adapta al tamaño del contenedor
     localization: {
-      locale: "es-ES",
+      locale: LOCALE,
       timeFormatter: timeToLabel, // etiqueta al pasar el ratón
       priceFormatter: formatAxisPrice, // precios con coma decimal
     },
@@ -237,10 +239,10 @@ function priceFormatFor(price) {
   return { type: "price", precision: pricePrecision, minMove: 1 / 10 ** pricePrecision };
 }
 
-// Escribe los precios del eje en formato español, igual que el panel del
-// resultado: coma decimal y punto de miles (97672.4 → "97.672,40")
+// Escribe los precios del eje en el formato del idioma, igual que el panel
+// del resultado (97672.4 → "97.672,40" en español, "97,672.40" en inglés)
 function formatAxisPrice(price) {
-  return price.toLocaleString("es-ES", {
+  return price.toLocaleString(LOCALE, {
     minimumFractionDigits: pricePrecision,
     maximumFractionDigits: pricePrecision,
   });
@@ -295,7 +297,7 @@ export async function revealCandles(visible, hidden, decisionPrice) {
     lineWidth: 1,
     lineStyle: LightweightCharts.LineStyle.Dashed,
     axisLabelVisible: false,
-    title: "Tu decisión",
+    title: t("Tu decisión"),
   });
 
   // Sin animación si el sistema pide "reducir movimiento": todo de golpe

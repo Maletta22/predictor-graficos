@@ -104,7 +104,7 @@ export async function joinRanking(nickname, stats) {
   if (error) {
     // 23505 = código de PostgreSQL para "ese valor ya existe" (apodo repetido)
     if (error.code === "23505") {
-      throw new Error("Ese apodo ya está cogido. Prueba con otro.");
+      throw new Error("Ese apodo ya está en uso. Prueba con otro.");
     }
     throw error;
   }

@@ -5,6 +5,7 @@
 // Las flechas ▲▼ entre activos son solo separadores decorativos.
 
 import { createLogo } from "./logos.js";
+import { t, tName } from "./i18n.js";
 
 // "1962-01-02" → "1962"
 function year(isoDate) {
@@ -18,7 +19,8 @@ function tickerItems(assets) {
     const item = document.createElement("span");
     item.className = "ticker-item";
     item.appendChild(createLogo(asset.ticker, asset.name, "small"));
-    item.appendChild(document.createTextNode(` ${asset.name} · desde ${year(asset.first)}`));
+    item.appendChild(document.createTextNode(
+      " " + t("{asset} · desde {year}", { asset: tName(asset.name), year: year(asset.first) })));
     fragment.appendChild(item);
 
     const arrow = document.createElement("span");

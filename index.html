@@ -7,6 +7,10 @@
   <meta name="description" content="Juego educativo: adivina si un gráfico real de bolsa, FOREX o crypto sube o baja, y compárate con lanzar una moneda.">
   <!-- Icono de la pestaña: un emoji dibujado como imagen SVG, sin archivos extra -->
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📈</text></svg>">
+  <!-- La misma página en cada idioma (para que Google muestre la buena) -->
+  <link rel="alternate" hreflang="es" href="https://maletta22.github.io/predictor-graficos/?lang=es">
+  <link rel="alternate" hreflang="en" href="https://maletta22.github.io/predictor-graficos/?lang=en">
+  <link rel="alternate" hreflang="x-default" href="https://maletta22.github.io/predictor-graficos/">
   <link rel="stylesheet" href="styles.css">
   <!-- Librería de gráficos de TradingView, versión fija (ver CLAUDE.md) -->
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
@@ -24,51 +28,56 @@
   <main>
     <header class="top">
       <div class="top-row">
+        <!-- Selector de idioma (js/i18n.js): recarga la página en el idioma elegido -->
+        <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label">
+          <button data-lang="es" type="button" title="Español">ES</button>
+          <button data-lang="en" type="button" title="English">EN</button>
+        </div>
         <!-- Logotipo: "Up" verde con ▲ y "Down" rojo con ▼ -->
         <h1 class="brand" aria-label="UpDown">
           <span class="brand-up">Up<span class="brand-arrow">▲</span></span><span class="brand-down">Down<span class="brand-arrow">▼</span></span>
         </h1>
-        <button id="sound-toggle" class="icon-button" title="Activar o silenciar los sonidos">🔊</button>
+        <button id="sound-toggle" class="icon-button" title="Activar o silenciar los sonidos" data-i18n-attr="title">🔊</button>
       </div>
-      <p class="subtitle">
+      <p class="subtitle" data-i18n>
         Un gráfico real, un activo y unas fechas secretas.
         ¿Lo harás mejor que una moneda lanzada al aire?
       </p>
-      <p class="dateline">Juego educativo · Datos reales de bolsa, divisas, crypto y materias primas</p>
+      <p class="dateline" data-i18n>Juego educativo · Datos reales de bolsa, divisas, crypto y materias primas</p>
     </header>
 
     <!-- Vuelve a abrir la visita guiada (js/tour.js), que sale sola la primera vez -->
     <p class="howto">
-      <button id="tour-open" class="link-accent" type="button">¿Cómo se juega?</button>
+      <button id="tour-open" class="link-accent" type="button" data-i18n>¿Cómo se juega?</button>
     </p>
 
     <!-- Ajustes de la partida (se aplican en el siguiente gráfico) -->
     <div class="settings">
       <div class="setting">
-        <span class="setting-label">Velas</span>
+        <span class="setting-label" data-i18n>Velas</span>
         <div id="timeframe-options" class="segmented">
-          <button data-value="1d" title="Cada vela es un día">Diarias</button>
-          <button data-value="1w" title="Cada vela es una semana: se ven tendencias más largas">Semanales</button>
+          <button data-value="1d" title="Cada vela es un día" data-i18n data-i18n-attr="title">Diarias</button>
+          <button data-value="1w" title="Cada vela es una semana: se ven tendencias más largas" data-i18n data-i18n-attr="title">Semanales</button>
         </div>
       </div>
       <div class="setting">
-        <span class="setting-label">A revelar</span>
+        <span class="setting-label" data-i18n>A revelar</span>
         <div id="reveal-options" class="segmented">
-          <button data-value="10" title="Corto plazo">10</button>
+          <button data-value="10" title="Corto plazo" data-i18n-attr="title">10</button>
           <button data-value="20">20</button>
           <button data-value="30">30</button>
-          <button data-value="50" title="Largo plazo">50</button>
+          <button data-value="50" title="Largo plazo" data-i18n-attr="title">50</button>
         </div>
       </div>
       <div class="setting">
-        <span class="setting-label">Fechas</span>
+        <span class="setting-label" data-i18n>Fechas</span>
         <!-- main.js añade los años según los datos disponibles -->
-        <select id="from-year" aria-label="Desde el año">
-          <option value="">Desde el inicio</option>
+        <select id="from-year" aria-label="Desde el año" data-i18n-attr="aria-label">
+          <option value="" data-i18n>Desde el inicio</option>
         </select>
         <span class="setting-label">–</span>
-        <select id="to-year" aria-label="Hasta el año">
-          <option value="">Hasta hoy</option>
+        <select id="to-year" aria-label="Hasta el año" data-i18n-attr="aria-label">
+          <option value="" data-i18n>Hasta hoy</option>
         </select>
       </div>
       <span id="settings-note" class="settings-note"></span>
@@ -79,14 +88,14 @@
          mercados y activos a la vez (los rellena main.js). -->
     <details id="asset-picker" class="asset-picker">
       <summary>
-        <span class="setting-label">Activos</span>
+        <span class="setting-label" data-i18n>Activos</span>
         <span id="asset-summary" class="asset-summary"></span>
-        <span class="asset-toggle-hint">Elegir</span>
+        <span class="asset-toggle-hint" data-i18n>Elegir</span>
       </summary>
       <div class="asset-picker-body">
         <div class="asset-picker-head">
-          <button id="asset-all" class="chip all" type="button">🎲 Todos</button>
-          <span class="asset-picker-help">
+          <button id="asset-all" class="chip all" type="button" data-i18n>🎲 Todos</button>
+          <span class="asset-picker-help" data-i18n>
             Pulsa un mercado o un activo para añadirlo o quitarlo. Puedes combinar varios.
           </span>
         </div>
@@ -109,7 +118,7 @@
           <h2 id="tour-title" class="tour-title"></h2>
           <p id="tour-text" class="tour-text"></p>
           <div class="tour-buttons">
-            <button id="tour-skip" class="link" type="button">Saltar</button>
+            <button id="tour-skip" class="link" type="button" data-i18n>Saltar</button>
             <button id="tour-next" class="primary-inline" type="button"></button>
           </div>
         </div>
@@ -118,12 +127,12 @@
       <aside class="side">
         <!-- Paso 1: el usuario decide -->
         <div id="choice" class="card panel">
-          <p id="question" class="question">¿Qué hará el precio en las próximas velas?</p>
+          <p id="question" class="question" data-i18n>¿Qué hará el precio en las próximas velas?</p>
           <div class="buttons">
-            <button id="guess-up" class="up">▲ Sube</button>
-            <button id="guess-down" class="down">▼ Baja</button>
+            <button id="guess-up" class="up" data-i18n>▲ Sube</button>
+            <button id="guess-down" class="down" data-i18n>▼ Baja</button>
           </div>
-          <p class="hint">Atajos: <kbd>↑</kbd> sube · <kbd>↓</kbd> baja</p>
+          <p class="hint" data-i18n="html">Atajos: <kbd>↑</kbd> sube · <kbd>↓</kbd> baja</p>
         </div>
 
         <!-- Paso 2: se revela el resultado (oculto hasta que el usuario responde).
@@ -134,17 +143,17 @@
           <!-- Insignias: racha, récord, rondas jugadas... (las añade main.js) -->
           <div id="result-badges" class="badges"></div>
           <dl>
-            <dt>Activo</dt>
+            <dt data-i18n>Activo</dt>
             <dd id="result-asset"></dd>
-            <dt>Fechas</dt>
+            <dt data-i18n>Fechas</dt>
             <dd id="result-dates"></dd>
-            <dt>Precio al decidir</dt>
+            <dt data-i18n>Precio al decidir</dt>
             <dd id="result-price-start"></dd>
-            <dt id="result-price-end-label">Precio al final</dt>
+            <dt id="result-price-end-label" data-i18n>Precio al final</dt>
             <dd id="result-price-end"></dd>
           </dl>
-          <button id="next-round" class="primary">Siguiente gráfico</button>
-          <p class="hint">Atajo: <kbd>Enter</kbd></p>
+          <button id="next-round" class="primary" data-i18n>Siguiente gráfico</button>
+          <p class="hint" data-i18n="html">Atajo: <kbd>Enter</kbd></p>
         </div>
       </aside>
     </div>
@@ -157,17 +166,17 @@
 
     <!-- Contexto del periodo: solo se muestra tras responder (lo rellena main.js) -->
     <section id="context" class="card panel context hidden">
-      <h2>¿Qué pasaba en ese periodo?</h2>
+      <h2 data-i18n>¿Qué pasaba en ese periodo?</h2>
       <p id="context-fed" class="context-fed"></p>
       <!-- Desplegable: los detalles solo se ven si el usuario los pide -->
       <details class="more">
-        <summary id="context-more">Ver eventos y noticias de esas fechas</summary>
+        <summary id="context-more" data-i18n>Ver eventos y noticias de esas fechas</summary>
         <ul id="context-events" class="events"></ul>
         <p class="context-links">
           <!-- main.js pone el texto y el enlace, p. ej. «S&P 500 noticias 23 de marzo de 2020» -->
-          <a id="context-news" target="_blank" rel="noopener">Buscar noticias de ese día ↗</a>
+          <a id="context-news" target="_blank" rel="noopener" data-i18n>Buscar noticias de ese día ↗</a>
         </p>
-        <p class="context-note">
+        <p class="context-note" data-i18n>
           Ojo: que un evento coincida con un movimiento no demuestra que lo causara.
           Los precios reaccionan a muchas cosas a la vez, y a menudo se anticipan a las noticias.
         </p>
@@ -176,32 +185,32 @@
 
     <!-- Estadísticas del jugador (las rellena main.js) -->
     <section class="card panel stats">
-      <h2>Tus estadísticas</h2>
+      <h2 data-i18n>Tus estadísticas</h2>
       <div class="stats-grid">
-        <div class="stat"><span id="stat-played" class="stat-value"></span>rondas</div>
-        <div class="stat"><span id="stat-correct" class="stat-value"></span>aciertos</div>
-        <div class="stat"><span id="stat-pct" class="stat-value"></span>de acierto</div>
-        <div class="stat"><span id="stat-streak" class="stat-value"></span>racha actual</div>
-        <div class="stat"><span id="stat-best" class="stat-value"></span>mejor racha</div>
+        <div class="stat"><span id="stat-played" class="stat-value"></span><span data-i18n>rondas</span></div>
+        <div class="stat"><span id="stat-correct" class="stat-value"></span><span data-i18n>aciertos</span></div>
+        <div class="stat"><span id="stat-pct" class="stat-value"></span><span data-i18n>de acierto</span></div>
+        <div class="stat"><span id="stat-streak" class="stat-value"></span><span data-i18n>racha actual</span></div>
+        <div class="stat"><span id="stat-best" class="stat-value"></span><span data-i18n>mejor racha</span></div>
       </div>
 
       <p id="stat-chance" class="chance"></p>
 
       <details class="more">
-        <summary>Ver más: tú contra estrategias simples y aciertos por mercado, plazo…</summary>
+        <summary data-i18n>Ver más: tú contra estrategias simples y aciertos por mercado, plazo…</summary>
 
       <!-- Tú contra estrategias simples, en las mismas rondas (main.js) -->
-      <h3 class="vs-title">Tú contra estrategias simples</h3>
+      <h3 class="vs-title" data-i18n>Tú contra estrategias simples</h3>
       <div class="table-scroll">
         <table>
           <thead>
-            <tr><th>Quién</th><th>Aciertos</th><th>% acierto</th></tr>
+            <tr><th data-i18n>Quién</th><th data-i18n>Aciertos</th><th data-i18n>% acierto</th></tr>
           </thead>
           <tbody id="vs-strategies"></tbody>
         </table>
       </div>
       <p id="vs-strategies-note" class="table-note"></p>
-      <p class="table-note">
+      <p class="table-note" data-i18n>
         ¿Por qué «siempre sube» acierta más del 50 %? A largo plazo, la bolsa
         tiende a subir (las empresas crecen y hay inflación), así que una
         moneda no es el único listón: si no ganas a «siempre sube», tu análisis
@@ -212,12 +221,12 @@
 
       <!-- Detalle de las estadísticas: el usuario elige cómo agruparlas -->
       <div class="breakdown-header">
-        <h3>Detalle por</h3>
+        <h3 data-i18n>Detalle por</h3>
         <div id="breakdown-tabs" class="segmented">
-          <button data-group="byMarket">Mercado</button>
-          <button data-group="byHorizon">Plazo</button>
-          <button data-group="byTimeframe">Temporalidad</button>
-          <button data-group="byAsset">Activo</button>
+          <button data-group="byMarket" data-i18n>Mercado</button>
+          <button data-group="byHorizon" data-i18n>Plazo</button>
+          <button data-group="byTimeframe" data-i18n>Temporalidad</button>
+          <button data-group="byAsset" data-i18n>Activo</button>
         </div>
       </div>
       <div class="table-scroll">
@@ -225,16 +234,16 @@
           <thead>
             <tr>
               <th id="breakdown-column">Mercado</th>
-              <th>Rondas</th>
-              <th>Aciertos</th>
-              <th>% acierto</th>
-              <th title="Probabilidad de que una moneda lo haga igual de bien o mejor con las mismas rondas">Moneda*</th>
+              <th data-i18n>Rondas</th>
+              <th data-i18n>Aciertos</th>
+              <th data-i18n>% acierto</th>
+              <th title="Probabilidad de que una moneda lo haga igual de bien o mejor con las mismas rondas" data-i18n data-i18n-attr="title">Moneda*</th>
             </tr>
           </thead>
           <tbody id="stat-breakdown"></tbody>
         </table>
       </div>
-      <p class="table-note">
+      <p class="table-note" data-i18n>
         * Probabilidad de que una moneda lo haga igual de bien o mejor con esas
         mismas rondas. Con pocas rondas por grupo, los porcentajes cambian mucho:
         no saques conclusiones con menos de unas 30.
@@ -243,7 +252,7 @@
 
       <p class="stats-footer">
         <span id="stat-ties"></span>
-        <button id="reset-stats" class="link">Borrar estadísticas</button>
+        <button id="reset-stats" class="link" data-i18n>Borrar estadísticas</button>
       </p>
     </section>
 
@@ -251,17 +260,17 @@
     <section id="ranking" class="card panel ranking hidden">
       <div class="ranking-header">
         <h2>🏆 Ranking</h2>
-        <button id="ranking-refresh" class="link">Actualizar</button>
+        <button id="ranking-refresh" class="link" data-i18n>Actualizar</button>
       </div>
 
       <!-- Formulario para elegir apodo (solo si aún no te has unido) -->
       <div id="ranking-join" class="hidden">
-        <p>Elige un apodo para aparecer en el ranking. No hace falta email ni contraseña.</p>
+        <p data-i18n>Elige un apodo para aparecer en el ranking. No hace falta email ni contraseña.</p>
         <form id="join-form" class="join-form">
-          <input id="nickname-input" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" aria-label="Tu apodo">
-          <button class="primary-inline">Unirme</button>
+          <input id="nickname-input" maxlength="20" placeholder="Tu apodo" autocomplete="nickname" aria-label="Tu apodo" data-i18n-attr="placeholder aria-label">
+          <button class="primary-inline" data-i18n>Unirme</button>
         </form>
-        <p class="table-note">
+        <p class="table-note" data-i18n>
           Tu cuenta queda guardada en este navegador: si borras sus datos o
           cambias de dispositivo, no podrás recuperarla.
         </p>
@@ -271,16 +280,16 @@
       <p id="ranking-me" class="ranking-me"></p>
 
       <details class="more">
-        <summary>Ver el ranking (los 20 primeros)</summary>
+        <summary data-i18n>Ver el ranking (los 20 primeros)</summary>
       <div class="table-scroll">
         <table>
           <thead>
-            <tr><th>#</th><th>Apodo</th><th>Rondas</th><th>% acierto</th><th>Moneda*</th></tr>
+            <tr><th>#</th><th data-i18n>Apodo</th><th data-i18n>Rondas</th><th data-i18n>% acierto</th><th data-i18n>Moneda*</th></tr>
           </thead>
           <tbody id="ranking-body"></tbody>
         </table>
       </div>
-      <p class="table-note">
+      <p class="table-note" data-i18n>
         * Ordenado por la probabilidad de que una moneda lo haga igual de bien o
         mejor: cuanto menor, más difícil es atribuirlo a la suerte. Así cuentan
         a la vez el % de acierto y el número de rondas. Hacen falta 30 rondas
@@ -290,11 +299,11 @@
     </section>
 
     <footer class="footer">
-      <p>
+      <p data-i18n>
         Datos diarios de Binance (crypto) y Yahoo Finance (bolsa y FOREX), con
         fines educativos. Esto no es asesoramiento financiero.
       </p>
-      <p>
+      <p data-i18n="html">
         Gráficos con <a href="https://www.tradingview.com/lightweight-charts/">Lightweight Charts</a> de TradingView ·
         <a href="https://github.com/Maletta22/predictor-graficos">Código en GitHub</a>
       </p>
