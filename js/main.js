@@ -9,7 +9,7 @@ import {
   pickRandomRound, loadAssetList, rangeFromYears, assetsForChoice, isAssetAvailable,
   VISIBLE_CANDLES, TIMEFRAMES, EXTRA_BEFORE,
 } from "./data.js";
-import { createCandleChart, drawCandles, revealCandles, setTimeframe } from "./chart.js";
+import { createCandleChart, drawCandles, revealCandles, setTimeframe, setDivider } from "./chart.js";
 import { loadStats, recordResult, resetStats, coinProbabilityAtLeast } from "./stats.js";
 import {
   loadContext, describeRates, isEcbRelevant, eventsInRange, newsSearchUrl, searchName,
@@ -17,6 +17,7 @@ import {
 import { loadSettings, saveSettings, REVEAL_OPTIONS } from "./settings.js";
 import { createLogo } from "./logos.js";
 import { drawBackdrop } from "./backdrop.js";
+import { drawMascots } from "./mascots.js";
 import { launchConfetti } from "./confetti.js";
 import { playSound, setSoundEnabled } from "./sounds.js";
 import { fillTicker } from "./ticker.js";
@@ -171,6 +172,7 @@ translatePage();
 
 createCandleChart(document.getElementById("chart"));
 drawBackdrop(document.getElementById("backdrop"));
+drawMascots(document.getElementById("mascots"));
 
 // ---------------------------------------------------------------------------
 // Lógica del juego (sin tocar la página)
@@ -354,6 +356,8 @@ const mobileScreen = window.matchMedia("(max-width: 760px)");
 // lo ha pedido (y no es un móvil), también las anteriores (round.before)
 function shownCandles(round) {
   const withBefore = settings.showBefore && !mobileScreen.matches;
+  // Línea discontinua donde empiezan las 60 velas normales (0 = sin línea)
+  setDivider(withBefore ? round.before.length : 0);
   return withBefore ? [...round.before, ...round.visible] : round.visible;
 }
 

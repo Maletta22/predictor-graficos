@@ -47,6 +47,44 @@ export function setTimeframe(newTimeframe) {
   });
 }
 
+// Línea vertical discontinua que separa las velas anteriores (botón "Mostrar
+// velas anteriores") de las 60 normales. La librería no dibuja líneas
+// verticales, así que es un <div> encima del gráfico que colocamos nosotros.
+let divider = null;
+let dividerIndex = 0; // posición de la primera vela normal (0 = sin línea)
+
+// main.js indica dónde empiezan las velas normales antes de dibujar
+//   index: cuántas velas anteriores hay delante (0 = no dibujar la línea)
+export function setDivider(index) {
+  dividerIndex = index;
+}
+
+// Coloca la línea en la posición actual de esa vela (cambia al arrastrar el
+// gráfico, al hacer zoom o al cambiar de tamaño)
+function updateDivider() {
+  if (divider === null) {
+    return;
+  }
+  if (dividerIndex <= 0 || lastCandles === null || dividerIndex >= lastCandles.length) {
+    divider.hidden = true;
+    return;
+  }
+  // El "tiempo" (posición del eje) de la primera vela normal, contando los
+  // huecos de cierres excepcionales que pueda haber antes
+  const upToFirst = toChartData(lastCandles.slice(0, dividerIndex + 1));
+  const time = upToFirst[upToFirst.length - 1].time;
+  const x = chart.timeScale().timeToCoordinate(time);
+  if (x === null) {
+    divider.hidden = true; // esa vela está fuera de la vista
+    return;
+  }
+  // Justo a la izquierda de la vela: media separación entre velas antes
+  const halfSpacing = chart.timeScale().options().barSpacing / 2;
+  divider.style.left = `${x - halfSpacing}px`;
+  divider.style.height = `${chart.paneSize().height}px`; // sin el eje de abajo
+  divider.hidden = false;
+}
+
 // Lo último que se dibujó, para poder repintarlo si cambia el tema
 let lastCandles = null;
 let lastRevealFrom = 0;
@@ -144,6 +182,15 @@ export function createCandleChart(container) {
       fitCandles(lastBarCount);
     }
   });
+
+  // La línea de las velas anteriores: va en el mismo contenedor que el
+  // gráfico (.chart-wrap) y se recoloca cada vez que la vista se mueve
+  divider = document.createElement("div");
+  divider.className = "chart-divider";
+  divider.hidden = true;
+  divider.setAttribute("aria-hidden", "true");
+  container.parentElement.appendChild(divider);
+  chart.timeScale().subscribeVisibleLogicalRangeChange(updateDivider);
 
   // Si el usuario cambia entre tema claro y oscuro, repintar con los colores nuevos
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
@@ -292,6 +339,7 @@ export function drawCandles(candles) {
   const data = toChartData(candles);
   series.setData(data);
   fitCandles(data.length);
+  updateDivider();
 }
 
 // Tras la decisión: el eje pasa de la base 100 al PRECIO REAL, y se añaden
@@ -326,6 +374,7 @@ export async function revealCandles(visible, hidden, decisionPrice, animate = tr
   if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     series.setData(data);
     fitCandles(data.length);
+    updateDivider();
     return;
   }
 
@@ -340,4 +389,5 @@ export async function revealCandles(visible, hidden, decisionPrice, animate = tr
     series.update(data[i]); // añade una vela (o un hueco) al final
   }
   fitCandles(data.length); // por si acaso, el encuadre final otra vez
+  updateDivider();
 }

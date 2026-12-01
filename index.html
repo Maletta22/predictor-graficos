@@ -20,14 +20,14 @@
     importación, abajo) y los datos JSON (loadJson en js/data.js).
   -->
   <script>
-    window.APP_VERSION = 1;
+    window.APP_VERSION = 2;
 
     // Archivos JS de la web (sin ".js"). Si se crea uno nuevo, añadirlo aquí;
     // si se olvida, funciona igual, pero ese archivo no lleva el número.
     const JS_MODULES = [
       "main", "chart", "data", "stats", "settings", "logos", "backdrop", "ticker",
       "confetti", "sounds", "context", "tour", "strategies", "online", "config",
-      "i18n", "lang/en",
+      "i18n", "lang/en", "mascots",
     ];
 
     // Mapa de importación: le dice al navegador que, cuando un archivo pida
@@ -53,6 +53,8 @@
   <!-- Fondo decorativo (lo dibuja js/backdrop.js). aria-hidden: los lectores
        de pantalla lo ignoran porque es solo decoración. -->
   <div id="backdrop" class="backdrop" aria-hidden="true"></div>
+  <!-- Toro (izquierda) y oso (derecha), muy tenues (los dibuja js/mascots.js) -->
+  <div id="mascots" class="mascots" aria-hidden="true"></div>
 
   <!-- Cinta decorativa con los activos del juego (la rellena js/ticker.js) -->
   <div class="ticker" aria-hidden="true">

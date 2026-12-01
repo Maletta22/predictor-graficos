@@ -66,7 +66,10 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   después de responder), porque no cambia la ronda; se recuerda para los
   siguientes gráficos. Tras responder, redibuja sin animación
   (`revealCandles(..., animate = false)`). **En móvil (≤ 760 px) no se
-  ofrece**: el botón se oculta y `shownCandles` ignora el ajuste.
+  ofrece**: el botón se oculta y `shownCandles` ignora el ajuste. Una
+  **línea vertical discontinua** (`.chart-divider`, `setDivider` en
+  `chart.js`) marca dónde empiezan las 60 velas normales; es un `<div>`
+  encima del gráfico que se recoloca al mover o redimensionar la vista.
 - Encuadre del gráfico (`fitCandles` en `chart.js`): se desactiva
   `shiftVisibleRangeOnNewBar` (la librería desplazaba la vista una posición
   por cada vela revelada y en móvil, con 30-50 velas, acababa en la zona
@@ -153,7 +156,11 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   esquinas redondeadas, cabecera centrada con una línea fina. Sin versalitas
   (el usuario las vio "agresivas" y pequeñas). En modo oscuro, tonos de
   pizarra con acento dorado apagado (`--on-accent` = texto sobre el acento).
-  El fondo decorativo son velas en tinta (huecas las que suben).
+  El fondo decorativo son velas en tinta (huecas las que suben), un halo
+  verde abajo a la izquierda y uno rojo abajo a la derecha, y las siluetas
+  de un **toro** (izquierda, verde) y un **oso** (derecha, rojo) muy tenues
+  (`js/mascots.js`, dibujos SVG propios, sin derechos de autor; ocultos en
+  móvil).
 - La ronda se guarda al responder, pero resultado, estadísticas, insignias,
   sonido y confeti se muestran **al terminar la animación** (si no, las
   estadísticas destriparían el resultado).
@@ -175,7 +182,8 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
 │   ├── settings.js     # ajustes de la partida (velas reveladas, activo)
 │   ├── logos.js        # emblema propio de cada activo (NO logos oficiales:
 │   │                   # son marcas registradas)
-│   ├── backdrop.js     # fondo decorativo: velas inventadas, cuadrícula, flechas
+│   ├── backdrop.js     # fondo decorativo: velas inventadas, cuadrícula
+│   ├── mascots.js      # siluetas de toro y oso a los lados (fondo)
 │   ├── ticker.js       # cinta decorativa con los activos (sin precios inventados)
 │   ├── confetti.js     # confeti al batir la mejor racha
 │   ├── sounds.js       # sonidos sintetizados (Web Audio, sin archivos)
