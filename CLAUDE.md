@@ -168,6 +168,8 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
 │   ├── context.js      # contexto tras revelar: FED, BCE, eventos, enlace a noticias
 │   ├── tour.js         # visita guiada de 3 pasos (primera visita)
 │   ├── strategies.js   # estrategias simples y % histórico de subidas
+│   ├── i18n.js         # idiomas: t(), formatos y selector (ver apartado 8)
+│   ├── lang/en.js      # diccionario español → inglés
 │   ├── online.js       # cuentas por apodo y ranking (Supabase)
 │   └── config.js       # URL y clave pública de Supabase (vacías = sin ranking)
 ├── data/
@@ -301,7 +303,35 @@ pública con fines comerciales, revisar licencias.
       Requiere cuenta de API de pago: preguntar y calcular el coste antes.
     - Tipos del BCE: hecho (ver más abajo).
 
-## 8. Convenciones
+## 8. Idiomas (español e inglés)
+
+- **`js/i18n.js`**: el texto en **español es la clave**. En el código,
+  `t("Siguiente gráfico")`; las partes variables, entre llaves:
+  `t("Con {correct} de {played}…", { correct, played })`. En español devuelve
+  el mismo texto; en inglés lo busca en **`js/lang/en.js`**. Si falta una
+  traducción, sale en español y se apunta en `window.missingTranslations`
+  (y un aviso en la consola).
+- **Nombres propios** (activos): `tName(nombre)`, sin aviso si no hay
+  traducción («Apple» es igual en los dos idiomas). En `en.js` solo están los
+  que cambian («Oro (fondo GLD)» → «Gold (GLD fund)»).
+- **HTML**: `data-i18n` traduce el texto del elemento; `data-i18n="html"` su
+  contenido con etiquetas (`<kbd>`, `<a>`); `data-i18n-attr="title aria-label"`
+  esos atributos. La clave es el texto con los espacios juntados en uno.
+- **Eventos**: cada uno de `data/events.json` tiene `title_en` y `text_en`.
+- **Formatos**: números, porcentajes («3,25 %» / «3.25%»), fechas y listas
+  («A, B y C» / «A, B, and C») según el idioma (`LOCALE`, `formatPercent`,
+  `formatLongDate`, `formatList`).
+- **Idioma elegido**: `?lang=es|en` en la dirección > el guardado
+  (`updown-lang` en `localStorage`) > el del navegador (español si empieza
+  por «es»; si no, inglés). Selector ES/EN en la cabecera (recarga la
+  página). `<link rel="alternate" hreflang>` en el HTML para Google.
+- **Español neutro**: que valga igual en España y en Latinoamérica (p. ej.
+  «en uso» y no «cogido»).
+- **Al añadir un texto nuevo**: escribirlo con `t()` (o `data-i18n`) y
+  añadir su traducción a `en.js`. Comprobar con `?lang=en` que
+  `window.missingTranslations` está vacío.
+
+## 9. Convenciones
 
 - Código y nombres de variables en inglés; comentarios y textos de la web en español.
 - JavaScript moderno sin frameworks en v1 (nada de React todavía).
