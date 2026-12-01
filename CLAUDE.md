@@ -65,7 +65,13 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   de ajustes, **se aplica al momento** y en cualquier momento (antes o
   después de responder), porque no cambia la ronda; se recuerda para los
   siguientes gráficos. Tras responder, redibuja sin animación
-  (`revealCandles(..., animate = false)`).
+  (`revealCandles(..., animate = false)`). **En móvil (≤ 760 px) no se
+  ofrece**: el botón se oculta y `shownCandles` ignora el ajuste.
+- Encuadre del gráfico (`fitCandles` en `chart.js`): se desactiva
+  `shiftVisibleRangeOnNewBar` (la librería desplazaba la vista una posición
+  por cada vela revelada y en móvil, con 30-50 velas, acababa en la zona
+  vacía); se vuelve a encuadrar al terminar el revelado y cuando cambia el
+  tamaño del gráfico.
 - Los ajustes (velas reveladas, activo y fechas) se guardan en `localStorage`
   y se aplican **en el siguiente gráfico**, nunca en el actual: así no sirven
   para saltarse un gráfico difícil. Excepción: si los filtros estaban

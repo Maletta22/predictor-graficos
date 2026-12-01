@@ -1381,6 +1381,11 @@ td.position {
     font-size: 0.8rem;
   }
 
+  /* En móvil no se ofrecen las velas anteriores (ver shownCandles en main.js) */
+  button.chart-toggle {
+    display: none;
+  }
+
   /* En móvil, solo las banderas (sin "ES"/"EN"), para no tocar el logotipo */
   .lang-code {
     display: none;

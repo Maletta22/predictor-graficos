@@ -345,10 +345,28 @@ async function answer(guess) {
 // porque no cambia la ronda: solo añade contexto por la izquierda.
 // ---------------------------------------------------------------------------
 
+// ¿Pantalla de móvil? (el mismo ancho que usa styles.css para el móvil).
+// En el móvil no se ofrecen las velas anteriores: no caben y el gráfico
+// se vuelve incómodo de mirar.
+const mobileScreen = window.matchMedia("(max-width: 760px)");
+
 // Las velas que se dibujan antes de revelar: las visibles y, si el usuario
-// lo ha pedido, también las anteriores (round.before, ver data.js)
+// lo ha pedido (y no es un móvil), también las anteriores (round.before)
 function shownCandles(round) {
-  return settings.showBefore ? [...round.before, ...round.visible] : round.visible;
+  const withBefore = settings.showBefore && !mobileScreen.matches;
+  return withBefore ? [...round.before, ...round.visible] : round.visible;
+}
+
+// Vuelve a dibujar el gráfico actual tal como estaba (sin revelar o revelado)
+function redrawChart() {
+  if (chartRound === null) {
+    return; // aún no hay gráfico
+  }
+  if (chartRevealed) {
+    revealCandles(shownCandles(chartRound), chartRound.hidden, chartRound.decisionPrice, false);
+  } else {
+    drawCandles(shownCandles(chartRound));
+  }
 }
 
 // Texto y estado del botón
@@ -364,16 +382,12 @@ function onBeforeToggle() {
   settings.showBefore = !settings.showBefore;
   saveSettings(settings);
   renderBeforeToggle();
-  if (chartRound === null) {
-    return; // aún no hay gráfico
-  }
-  // Redibujar el gráfico actual tal como estaba (sin revelar o revelado)
-  if (chartRevealed) {
-    revealCandles(shownCandles(chartRound), chartRound.hidden, chartRound.decisionPrice, false);
-  } else {
-    drawCandles(shownCandles(chartRound));
-  }
+  redrawChart();
 }
+
+// Si se cruza el ancho de móvil (girar una tablet, cambiar el tamaño de la
+// ventana), redibujar con o sin las velas anteriores
+mobileScreen.addEventListener("change", redrawChart);
 
 // ---------------------------------------------------------------------------
 // Estrategias simples (js/strategies.js)

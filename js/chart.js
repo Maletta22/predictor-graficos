@@ -120,6 +120,12 @@ export function createCandleChart(container) {
     },
     timeScale: {
       tickMarkFormatter: timeToLabel, // etiquetas del eje horizontal
+      // Por defecto, al añadir una vela la librería desplaza la vista una
+      // posición a la derecha. Durante el revelado eso acumulaba el
+      // desplazamiento (50 velas = 50 posiciones) y en el móvil la vista
+      // acababa en la zona vacía de la derecha. El encuadre lo hacemos
+      // nosotros con fitCandles.
+      shiftVisibleRangeOnNewBar: false,
     },
   });
 
@@ -129,6 +135,15 @@ export function createCandleChart(container) {
   });
 
   applyTheme();
+
+  // Si cambia el tamaño del gráfico (girar el móvil, aparecer la barra de
+  // desplazamiento...), volver a encuadrar para que las velas no queden
+  // más finas de MIN_BAR_SPACING
+  chart.timeScale().subscribeSizeChange(() => {
+    if (lastBarCount > 0) {
+      fitCandles(lastBarCount);
+    }
+  });
 
   // Si el usuario cambia entre tema claro y oscuro, repintar con los colores nuevos
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
@@ -215,7 +230,12 @@ function removeDecisionLine() {
 // por debajo, el cuerpo de la vela desaparece y parece un palito.
 // Si no caben todas (p. ej. en un móvil), se ven las más recientes y se puede
 // arrastrar el gráfico para ver las anteriores.
+// Posiciones que se encuadraron la última vez (para volver a encuadrar si
+// cambia el tamaño del gráfico)
+let lastBarCount = 0;
+
 function fitCandles(barCount) {
+  lastBarCount = barCount;
   const timeScale = chart.timeScale();
   const barsThatFit = Math.floor(timeScale.width() / MIN_BAR_SPACING);
   const from = barCount <= barsThatFit ? 0 : barCount - barsThatFit;
@@ -319,4 +339,5 @@ export async function revealCandles(visible, hidden, decisionPrice, animate = tr
     }
     series.update(data[i]); // añade una vela (o un hueco) al final
   }
+  fitCandles(data.length); // por si acaso, el encuadre final otra vez
 }
