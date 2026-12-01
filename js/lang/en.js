@@ -122,6 +122,10 @@ export default {
   "Error al cargar los datos: {error}": "Error loading the data: {error}",
   "Revelando…": "Revealing…",
   "Tu decisión": "Your decision",
+  "+ Mostrar {n} velas anteriores": "+ Show {n} earlier candles",
+  "− Ocultar velas anteriores": "− Hide earlier candles",
+  "Añade a la izquierda las velas anteriores al fragmento. Puedes activarlo y desactivarlo cuando quieras.":
+    "Adds the candles before the fragment on the left. You can turn it on and off whenever you like.",
 
   // ---------------------------------------------------------------- resultado
   "✅ ¡Acierto!": "✅ Correct!",

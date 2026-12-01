@@ -7,7 +7,7 @@
 
 import {
   pickRandomRound, loadAssetList, rangeFromYears, assetsForChoice, isAssetAvailable,
-  VISIBLE_CANDLES, TIMEFRAMES,
+  VISIBLE_CANDLES, TIMEFRAMES, EXTRA_BEFORE,
 } from "./data.js";
 import { createCandleChart, drawCandles, revealCandles, setTimeframe } from "./chart.js";
 import { loadStats, recordResult, resetStats, coinProbabilityAtLeast } from "./stats.js";
@@ -146,6 +146,12 @@ const contextNews = document.getElementById("context-news");
 // La ronda que se está jugando ahora mismo (null = ya respondida)
 let currentRound = null;
 
+// La ronda que se ve en el gráfico (también después de responder) y si ya
+// se reveló. Hace falta para redibujarla con o sin las velas anteriores.
+let chartRound = null;
+let chartRevealed = false;
+const beforeToggle = document.getElementById("before-toggle");
+
 // ¿Se han cargado los datos de contexto (FED y eventos)?
 let contextReady = false;
 
@@ -244,7 +250,9 @@ async function newRound() {
       unit: unitOf(currentRound.timeframe), // "velas" o "semanas"
     });
     setTimeframe(currentRound.timeframe); // etiquetas "Día" o "Semana" del eje
-    drawCandles(currentRound.visible);
+    chartRound = currentRound;
+    chartRevealed = false;
+    drawCandles(shownCandles(currentRound));
     upButton.disabled = false;
     downButton.disabled = false;
   } catch (error) {
@@ -281,7 +289,8 @@ async function answer(guess) {
   upButton.disabled = true;
   downButton.disabled = true;
   question.textContent = t("Revelando…");
-  await revealCandles(round.visible, round.hidden, round.decisionPrice);
+  chartRevealed = true;
+  await revealCandles(shownCandles(round), round.hidden, round.decisionPrice);
 
   renderStats();
   renderBadges(outcome, changePct, previousBest);
@@ -328,6 +337,42 @@ async function answer(guess) {
   choiceBox.classList.add("hidden");
   resultBox.classList.remove("hidden");
   renderContext(round);
+}
+
+// ---------------------------------------------------------------------------
+// Botón "Mostrar velas anteriores": se puede activar y desactivar en
+// cualquier momento (antes o después de responder) y se aplica al momento,
+// porque no cambia la ronda: solo añade contexto por la izquierda.
+// ---------------------------------------------------------------------------
+
+// Las velas que se dibujan antes de revelar: las visibles y, si el usuario
+// lo ha pedido, también las anteriores (round.before, ver data.js)
+function shownCandles(round) {
+  return settings.showBefore ? [...round.before, ...round.visible] : round.visible;
+}
+
+// Texto y estado del botón
+function renderBeforeToggle() {
+  beforeToggle.textContent = settings.showBefore
+    ? t("− Ocultar velas anteriores")
+    : t("+ Mostrar {n} velas anteriores", { n: EXTRA_BEFORE });
+  beforeToggle.setAttribute("aria-pressed", settings.showBefore);
+  beforeToggle.classList.toggle("active", settings.showBefore);
+}
+
+function onBeforeToggle() {
+  settings.showBefore = !settings.showBefore;
+  saveSettings(settings);
+  renderBeforeToggle();
+  if (chartRound === null) {
+    return; // aún no hay gráfico
+  }
+  // Redibujar el gráfico actual tal como estaba (sin revelar o revelado)
+  if (chartRevealed) {
+    revealCandles(shownCandles(chartRound), chartRound.hidden, chartRound.decisionPrice, false);
+  } else {
+    drawCandles(shownCandles(chartRound));
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -1139,6 +1184,7 @@ function onKeyDown(event) {
 }
 
 upButton.addEventListener("click", () => answer("up"));
+beforeToggle.addEventListener("click", onBeforeToggle);
 downButton.addEventListener("click", () => answer("down"));
 nextButton.addEventListener("click", newRound);
 resetButton.addEventListener("click", onResetStats);
@@ -1168,6 +1214,7 @@ toYearSelect.addEventListener("change", onYearChange);
 document.addEventListener("keydown", onKeyDown);
 
 renderSettings();
+renderBeforeToggle();
 renderStats();
 // Primera ronda al abrir la página, cuando ya está la lista de activos
 // (hace falta para comprobar los filtros). Si falla, se juega igualmente.

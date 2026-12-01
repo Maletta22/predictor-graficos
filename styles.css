@@ -206,6 +206,20 @@ kbd {
   font-weight: 600;
 }
 
+/* Bandera pequeña delante de ES / EN */
+.lang-switch button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.flag {
+  width: 18px;
+  height: 12px;
+  border-radius: 2px;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15); /* borde fino: se ve la bandera sobre fondo claro */
+}
+
 .lang-switch button.active {
   background: var(--accent);
   color: var(--on-accent);
@@ -648,6 +662,32 @@ button.chip .logo-small {
 .chart-wrap {
   position: relative;
   min-width: 0; /* deja que el gráfico encoja dentro de la rejilla */
+}
+
+/* Botón "Mostrar velas anteriores", arriba a la izquierda del gráfico */
+button.chart-toggle {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 5; /* por encima del gráfico */
+  padding: 3px 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: normal;
+  opacity: 0.92;
+}
+
+button.chart-toggle:hover {
+  border-color: var(--accent);
+  opacity: 1;
+}
+
+button.chart-toggle.active {
+  background: var(--info-bg);
+  border-color: var(--accent);
 }
 
 /* -------------------------------------------------------------------------
@@ -1337,8 +1377,13 @@ td.position {
   }
 
   .lang-switch button {
-    padding: 3px 7px;
+    padding: 4px 7px;
     font-size: 0.8rem;
+  }
+
+  /* En móvil, solo las banderas (sin "ES"/"EN"), para no tocar el logotipo */
+  .lang-code {
+    display: none;
   }
 
   /* En móvil, la visita guiada va fija abajo de la pantalla, a lo ancho */

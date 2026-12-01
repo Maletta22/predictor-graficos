@@ -227,12 +227,33 @@ export function pickWeightedAsset(list, useWeights = true) {
   return inMarket[randomInt(inMarket.length)];
 }
 
+// Velas anteriores al fragmento que se pueden mostrar con el botón
+// "Mostrar velas anteriores" (ver main.js)
+export const EXTRA_BEFORE = 15;
+
+// Hasta EXTRA_BEFORE velas justo antes de la posición "start". Puede haber
+// menos: al principio de los datos (o del rango de fechas elegido) no hay
+// más, y si hay un agujero en los datos nos quedamos con las de después.
+function candlesBefore(candles, start, maxGapDays) {
+  const before = candles.slice(Math.max(0, start - EXTRA_BEFORE), start);
+  // Recorremos de la más reciente a la más antigua buscando un agujero
+  let next = candles[start]; // la primera vela visible
+  for (let i = before.length - 1; i >= 0; i--) {
+    if (daysBetween(before[i].t, next.t) > maxGapDays) {
+      return before.slice(i + 1); // solo las que hay después del agujero
+    }
+    next = before[i];
+  }
+  return before;
+}
+
 // Elige un activo y un fragmento al azar.
 //   revealCount: cuántas velas se revelarán después (10, 20, 30 o 50)
 //   tickers: qué activos pueden salir ([] = todos, ver assetsForChoice)
 //   range: rango de fechas { from, to } (ver rangeFromYears)
 //   timeframe: "1d" (velas diarias) o "1w" (semanales), ver TIMEFRAMES
 // Devuelve:
+//   before:  hasta 15 velas anteriores, para "Mostrar velas anteriores"
 //   visible: las 60 velas que ve el usuario (normalizadas)
 //   hidden:  las "revealCount" velas siguientes, para revelar después
 //   decisionPrice / finalPrice: precios REALES de cierre al decidir y
@@ -277,11 +298,15 @@ export async function pickRandomRound(revealCount, tickers = [], range = rangeFr
     const hidden = windowCandles.slice(VISIBLE_CANDLES);
     const base = visible[visible.length - 1].c; // cierre de la última vela visible
 
+    // 6. Las velas de antes del fragmento, para el botón "velas anteriores"
+    const before = candlesBefore(inRange, start, TIMEFRAMES[timeframe].maxGapDays);
+
     return {
       ticker: asset.ticker,
       name: asset.name,
       market: asset.market,
       timeframe, // "1d" o "1w"
+      before: normalize(before, base), // hasta EXTRA_BEFORE velas (puede haber menos)
       visible: normalize(visible, base),
       hidden: normalize(hidden, base),
       decisionPrice: base,

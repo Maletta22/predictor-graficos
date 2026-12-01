@@ -58,6 +58,14 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   sobre el gráfico (fija abajo en móvil), que resalta la zona de la que
   habla. Se recuerda con `updown-tour-done` en `localStorage`; el botón
   «¿Cómo se juega?» de la cabecera la vuelve a abrir.
+- Botón **«+ Mostrar 15 velas anteriores»** arriba a la izquierda del gráfico
+  (`#before-toggle`, `settings.showBefore`): añade por la izquierda hasta 15
+  velas anteriores al fragmento (`round.before`, `EXTRA_BEFORE` en `data.js`;
+  menos si no hay datos o hay un agujero justo antes). A diferencia del resto
+  de ajustes, **se aplica al momento** y en cualquier momento (antes o
+  después de responder), porque no cambia la ronda; se recuerda para los
+  siguientes gráficos. Tras responder, redibuja sin animación
+  (`revealCandles(..., animate = false)`).
 - Los ajustes (velas reveladas, activo y fechas) se guardan en `localStorage`
   y se aplican **en el siguiente gráfico**, nunca en el actual: así no sirven
   para saltarse un gráfico difícil. Excepción: si los filtros estaban
@@ -321,6 +329,8 @@ pública con fines comerciales, revisar licencias.
 - **Formatos**: números, porcentajes («3,25 %» / «3.25%»), fechas y listas
   («A, B y C» / «A, B, and C») según el idioma (`LOCALE`, `formatPercent`,
   `formatLongDate`, `formatList`).
+- **Selector de idioma** con banderas dibujadas en SVG (España y Reino Unido;
+  Windows no muestra los emojis de banderas). En móvil, solo las banderas.
 - **Idioma elegido**: `?lang=es|en` en la dirección > el guardado
   (`updown-lang` en `localStorage`) > el del navegador (español si empieza
   por «es»; si no, inglés). Selector ES/EN en la cabecera (recarga la

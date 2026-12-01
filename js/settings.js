@@ -14,6 +14,7 @@ const DEFAULT_SETTINGS = {
   fromYear: "",    // rango de fechas: año inicial ("" = sin límite)
   toYear: "",      // año final ("" = sin límite)
   sound: true,     // sonidos al acertar / fallar
+  showBefore: false, // mostrar las 15 velas anteriores (se aplica al momento)
 };
 
 export function loadSettings() {

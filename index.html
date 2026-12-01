@@ -30,8 +30,24 @@
       <div class="top-row">
         <!-- Selector de idioma (js/i18n.js): recarga la página en el idioma elegido -->
         <div id="lang-switch" class="lang-switch" role="group" aria-label="Idioma" data-i18n-attr="aria-label">
-          <button data-lang="es" type="button" title="Español">ES</button>
-          <button data-lang="en" type="button" title="English">EN</button>
+          <!-- Banderas dibujadas en SVG: Windows no muestra los emojis de banderas -->
+          <button data-lang="es" type="button" title="Español">
+            <svg class="flag" viewBox="0 0 3 2" aria-hidden="true">
+              <rect width="3" height="2" fill="#aa151b"/>
+              <rect y="0.5" width="3" height="1" fill="#f1bf00"/>
+            </svg><span class="lang-code">ES</span>
+          </button>
+          <button data-lang="en" type="button" title="English">
+            <!-- Bandera del Reino Unido (Union Jack) -->
+            <svg class="flag" viewBox="0 0 60 30" aria-hidden="true">
+              <clipPath id="uk-diagonals"><path d="M30,15 h30 v15 z v15 h-30 z h-30 v-15 z v-15 h30 z"/></clipPath>
+              <rect width="60" height="30" fill="#012169"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" stroke="#fff" stroke-width="6"/>
+              <path d="M0,0 L60,30 M60,0 L0,30" clip-path="url(#uk-diagonals)" stroke="#c8102e" stroke-width="4"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#fff" stroke-width="10"/>
+              <path d="M30,0 v30 M0,15 h60" stroke="#c8102e" stroke-width="6"/>
+            </svg><span class="lang-code">EN</span>
+          </button>
         </div>
         <!-- Logotipo: "Up" verde con ▲ y "Down" rojo con ▼ -->
         <h1 class="brand" aria-label="UpDown">
@@ -111,6 +127,10 @@
       <div class="chart-wrap">
         <!-- Aquí dibuja chart.js el gráfico -->
         <div id="chart" class="card"></div>
+        <!-- Mostrar u ocultar las velas anteriores: se aplica al momento (main.js) -->
+        <button id="before-toggle" class="chart-toggle" type="button"
+                title="Añade a la izquierda las velas anteriores al fragmento. Puedes activarlo y desactivarlo cuando quieras."
+                data-i18n-attr="title"></button>
 
         <!-- Visita guiada: tarjeta encima del gráfico (la maneja js/tour.js) -->
         <div id="tour" class="tour hidden" role="dialog" aria-labelledby="tour-title">

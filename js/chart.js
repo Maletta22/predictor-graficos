@@ -278,9 +278,11 @@ export function drawCandles(candles) {
 // las velas reveladas UNA A UNA (con suspense), con una línea discontinua en
 // el precio al decidir como referencia.
 //   decisionPrice: precio real de cierre de la última vela visible
+//   animate: false = todo de golpe, sin animación (p. ej. al mostrar u
+//     ocultar las velas anteriores con el gráfico ya revelado)
 // Es "async": devuelve una promesa que se cumple cuando termina la animación,
 // para que main.js muestre el resultado justo después.
-export async function revealCandles(visible, hidden, decisionPrice) {
+export async function revealCandles(visible, hidden, decisionPrice, animate = true) {
   const run = ++revealRun; // número de este revelado
   removeDecisionLine();
   series.applyOptions({ priceFormat: priceFormatFor(decisionPrice) });
@@ -300,8 +302,8 @@ export async function revealCandles(visible, hidden, decisionPrice) {
     title: t("Tu decisión"),
   });
 
-  // Sin animación si el sistema pide "reducir movimiento": todo de golpe
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  // Sin animación si se pide o si el sistema pide "reducir movimiento": todo de golpe
+  if (!animate || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     series.setData(data);
     fitCandles(data.length);
     return;
