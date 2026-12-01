@@ -32,10 +32,13 @@ function wait(ms) {
 // hasta MAX_ATTEMPTS veces, esperando un poco más cada vez.
 // Se exporta porque context.js también la usa.
 export async function loadJson(path) {
+  // "?v=número" (window.APP_VERSION, en index.html): tras publicar datos
+  // nuevos, el navegador no usa los que tenía guardados
+  const url = `${path}?v=${window.APP_VERSION ?? 0}`;
   let lastError = null;
   for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
     try {
-      const response = await fetch(path);
+      const response = await fetch(url);
       if (!response.ok) {
         throw new Error(`No se pudo cargar ${path} (error ${response.status})`);
       }

@@ -11,7 +11,41 @@
   <link rel="alternate" hreflang="es" href="https://maletta22.github.io/predictor-graficos/?lang=es">
   <link rel="alternate" hreflang="en" href="https://maletta22.github.io/predictor-graficos/?lang=en">
   <link rel="alternate" hreflang="x-default" href="https://maletta22.github.io/predictor-graficos/">
-  <link rel="stylesheet" href="styles.css">
+  <!--
+    VERSIÓN DE LA WEB. Súbela (+1) cada vez que publiques cambios.
+    Los navegadores guardan los archivos un rato (caché) y, tras publicar,
+    podrían mezclar archivos viejos y nuevos. Con "?v=número" al final, cada
+    versión es una dirección distinta y el navegador descarga la nueva.
+    El número se añade a: los estilos, todos los archivos JS (mapa de
+    importación, abajo) y los datos JSON (loadJson en js/data.js).
+  -->
+  <script>
+    window.APP_VERSION = 1;
+
+    // Archivos JS de la web (sin ".js"). Si se crea uno nuevo, añadirlo aquí;
+    // si se olvida, funciona igual, pero ese archivo no lleva el número.
+    const JS_MODULES = [
+      "main", "chart", "data", "stats", "settings", "logos", "backdrop", "ticker",
+      "confetti", "sounds", "context", "tour", "strategies", "online", "config",
+      "i18n", "lang/en",
+    ];
+
+    // Mapa de importación: le dice al navegador que, cuando un archivo pida
+    // "./js/chart.js", cargue en realidad "./js/chart.js?v=1". Así no hay que
+    // tocar los "import" de cada archivo.
+    const imports = {};
+    for (const name of JS_MODULES) {
+      imports[`./js/${name}.js`] = `./js/${name}.js?v=${window.APP_VERSION}`;
+    }
+    const importMap = document.createElement("script");
+    importMap.type = "importmap";
+    importMap.textContent = JSON.stringify({ imports });
+    document.head.appendChild(importMap);
+
+    // La hoja de estilos con el número. document.write la añade como si
+    // estuviera escrita en el HTML, así la página no se ve un instante sin estilos.
+    document.write(`<link rel="stylesheet" href="styles.css?v=${window.APP_VERSION}">`);
+  </script>
   <!-- Librería de gráficos de TradingView, versión fija (ver CLAUDE.md) -->
   <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@5.0.9/dist/lightweight-charts.standalone.production.js"></script>
 </head>
@@ -330,7 +364,11 @@
     </footer>
   </main>
 
-  <!-- type="module" permite usar import/export entre nuestros archivos JS -->
-  <script type="module" src="js/main.js"></script>
+  <!-- type="module" permite usar import/export entre nuestros archivos JS.
+       Se importa con "import" para que pase por el mapa de importación
+       (y cargue js/main.js?v=número) -->
+  <script type="module">
+    import "./js/main.js";
+  </script>
 </body>
 </html>

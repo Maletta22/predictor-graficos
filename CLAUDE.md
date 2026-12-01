@@ -216,8 +216,19 @@ consistente es muy difícil y comparar su resultado con el azar (50 %).
   ```
 - **Hosting**: GitHub Pages (gratis). Se publica desde la rama `main`, carpeta
   raíz, sin Jekyll (`.nojekyll`). Web: https://maletta22.github.io/predictor-graficos/
-  Cada `git push` a `main` la actualiza en 1-2 minutos. GitHub Pages guarda
-  copias en caché unos 10 minutos: tras un cambio, recargar con Ctrl+F5.
+  Cada `git push` a `main` la actualiza en 1-2 minutos.
+- **Versión de la web** (`window.APP_VERSION` al principio de `index.html`):
+  GitHub Pages pide a los navegadores guardar cada archivo 10 minutos
+  (`max-age=600`), y tras publicar podían mezclar archivos viejos y nuevos
+  (pasó en un móvil: `main.js` nuevo con `chart.js` viejo). Todas las
+  direcciones llevan `?v=número`: los JS mediante un **mapa de importación**
+  (`importmap`, lista `JS_MODULES` en `index.html`: al crear un archivo JS
+  nuevo, añadirlo ahí), los estilos (`styles.css?v=`) y los datos JSON
+  (`loadJson` en `data.js`). `main.js` se carga con `import "./js/main.js"`
+  para que pase por el mapa.
+- **Antes de cada publicación (`git push`) con cambios en la web o en los
+  datos: subir `APP_VERSION` en 1** (en el mismo commit). Si se olvida, la
+  web funciona, pero algunos visitantes verán la versión anterior un rato.
 
 ## 6. Fuentes de datos
 
